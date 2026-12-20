@@ -59,23 +59,12 @@ svg.i{width:24px;height:24px;flex:none}
 #n-h{font-size:12px;opacity:.6}
 .x{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:inherit;display:grid;place-items:center;padding:0}
 .x svg{width:20px;height:20px}
-#hud-rec{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;cursor:pointer}
-.recdot{width:12px;height:12px;border-radius:50%;background:var(--red);flex:none;animation:blink 1.6s infinite}
-#hud-rec.paused .recdot{animation:none;background:#9aa4a6}
-#hud-rec .stats{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;font-size:14px;line-height:1.25}
-#hud-rec .stats b{font-size:16px}
-#r-lbl{flex-basis:100%;font-size:12px;font-weight:800;color:var(--red);text-transform:uppercase;letter-spacing:.05em}
-#hud-rec.paused #r-lbl{color:var(--mute)}
-.ibtn{min-width:44px;height:44px;border-radius:12px;border:0;background:#efefe8;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;font-weight:800;font-size:14px;flex:none}
-.ibtn svg{width:20px;height:20px}
-.ibtn.stop{background:var(--ink);color:#fff}
 @keyframes blink{50%{opacity:.25}}
 @keyframes pulse{50%{opacity:.45}}
 
 /* boutons flottants */
 #fabs{position:fixed;z-index:1000;right:12px;bottom:calc(var(--tabs) + var(--sb) + var(--sheet) + 26px);display:flex;flex-direction:column;gap:12px;transition:bottom .25s,opacity .2s}
 body[data-sheet=full] #fabs,body[data-sheet=full] #credit{opacity:0;pointer-events:none}
-#fab-rec{color:var(--red)}
 #fab-gps.on{color:var(--blue)}
 #fab-gps.follow{background:var(--blue);color:#fff}
 #fab-gps.wait svg{animation:pulse 1s infinite}
@@ -100,7 +89,7 @@ input.swi:checked{background:var(--mag)}
 input.swi:checked::before{transform:translateX(18px)}
 
 /* onglets et panneau */
-#tabs{position:fixed;z-index:1002;left:0;right:0;bottom:0;height:calc(var(--tabs) + var(--sb));padding-bottom:var(--sb);background:var(--card);border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#tabs{position:fixed;z-index:1002;left:0;right:0;bottom:0;height:calc(var(--tabs) + var(--sb));padding-bottom:var(--sb);background:var(--card);border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:800;color:var(--mute);position:relative;padding:0}
 #tabs .ti{width:60px;height:32px;border-radius:16px;display:grid;place-items:center;transition:background .2s}
 #tabs button[aria-selected=true]{color:var(--mag)}
@@ -152,6 +141,10 @@ details[open] summary::after{content:" –"}
 .bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
 ol.how{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;font-size:15px}
 ol.how svg{width:18px;height:18px;vertical-align:-3px;color:var(--blue)}
+.uib{display:inline-flex;align-items:center;gap:5px;padding:1px 8px;border-radius:8px;background:#eaf1fb;color:#0b57d0;font-weight:800;white-space:nowrap;vertical-align:1px}
+.uib svg{width:16px;height:16px;color:inherit}
+ol.how li{line-height:1.45}
+.how .note{display:block;margin-top:2px}
 .empty{color:var(--mute);font-size:14px;margin:10px 0 0}
 .trk{border:1px solid var(--rule);border-radius:14px;padding:10px 12px;margin-top:10px}
 .trk-h{display:flex;gap:10px;align-items:flex-start}
@@ -232,12 +225,6 @@ ol.how svg{width:18px;height:18px;vertical-align:-3px;color:var(--blue)}
   <div><div id="n-d"></div><div id="n-t"></div><div id="n-s"></div><div id="n-h"></div></div>
   <button class="x" id="n-x" type="button" aria-label="Arrêter le guidage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
  </div>
- <div class="card" id="hud-rec" hidden>
-  <span class="recdot"></span>
-  <div class="stats"><span id="r-lbl">Enregistrement</span><b id="r-d">0 m</b><span id="r-t">0 min</span><span id="r-up"></span></div>
-  <button class="ibtn" id="r-pause" type="button"></button>
-  <button class="ibtn stop" id="r-stop" type="button" aria-label="Terminer la trace"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
- </div>
 </div>
 
 <div class="card" id="layers" hidden>
@@ -256,7 +243,6 @@ ol.how svg{width:18px;height:18px;vertical-align:-3px;color:var(--blue)}
 <div id="fabs">
  <button class="fab zoom" id="z-in" type="button" aria-label="Zoomer"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
  <button class="fab zoom" id="z-out" type="button" aria-label="Dézoomer"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
- <button class="fab" id="fab-rec" type="button" aria-label="Enregistrer ma trace"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="currentColor"/></svg></button>
  <button class="fab" id="fab-gps" type="button" aria-label="Me localiser"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><path d="M12 1.5v3.5M12 19v3.5M1.5 12H5M19 12h3.5"/></svg></button>
 </div>
 <button id="credit" type="button">© OpenStreetMap, OpenTopoMap, EOX</button>
@@ -301,25 +287,6 @@ ol.how svg{width:18px;height:18px;vertical-align:-3px;color:var(--blue)}
    </div>
   </div>
 
-  <div class="pane" id="pane-traces" hidden>
-   <h2>Mes traces</h2>
-   <p class="sub">Enregistre le chemin parcouru, avec distance, durée et dénivelé.</p>
-   <div id="rec-idle"><button class="btn rec block" id="rec-start" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>Enregistrer ma trace</button></div>
-   <div id="rec-live" hidden><div class="row2" style="margin-top:0"><button class="btn" id="rec-pause" type="button"></button><button class="btn dark" id="rec-stop" type="button">Terminer</button></div></div>
-   <label class="opt" style="border-top:0"><span class="lbl">Garder l'écran allumé pendant l'enregistrement</span><input type="checkbox" class="swi" id="keep-awake" checked></label>
-   <p class="note">Une appli web enregistre tant qu'elle est ouverte à l'écran : un téléphone verrouillé met la trace en pause.</p>
-   <div id="tracks"></div>
-   <div class="row2"><label class="btn" for="gpx-in">Importer un GPX</label><span></span></div>
-   <input class="vh" type="file" id="gpx-in" accept=".gpx,application/gpx+xml">
-   <p class="note" id="trk-status"></p>
-   <div id="prof-trk-wrap" hidden>
-    <h3>Profil d'altitude</h3>
-    <select class="in" id="prof-src" aria-label="Trace du profil"></select>
-    <div class="prof" id="prof-trk"></div>
-    <p class="note" id="prof-trk-info"></p>
-   </div>
-  </div>
-
   <div class="pane" id="pane-plus" hidden>
    <h2>Plus</h2>
    <div class="box" id="off-card">
@@ -361,7 +328,6 @@ ol.how svg{width:18px;height:18px;vertical-align:-3px;color:var(--blue)}
 <nav id="tabs" role="tablist" aria-label="Sections">
  <button type="button" role="tab" data-tab="etapes" aria-selected="false"><span class="ti"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h12l-2.5 4.5L17 13H5"/></svg></span>Voyage</button>
  <button type="button" role="tab" data-tab="aller" aria-selected="false"><span class="ti"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.4 5.2-5.2 2.4 2.4-5.2z" fill="currentColor"/></svg></span>Aller</button>
- <button type="button" role="tab" data-tab="traces" aria-selected="false"><span class="ti"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H16"/></svg></span>Traces</button>
  <button type="button" role="tab" data-tab="plus" aria-selected="false"><span class="ti"><svg class="i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></span>Plus<span class="badge" id="tab-badge" hidden></span></button>
 </nav>
 
@@ -383,21 +349,6 @@ ol.how svg{width:18px;height:18px;vertical-align:-3px;color:var(--blue)}
 <script src="jspdf.umd.min.js"></script>
 <script>
 {
-const M=[
- {f:"topo-r11.jpg",l:"topo",z:0,b:[[27.527758,32.519531],[29.840644,35.15625]]},
- {f:"sat-r11.jpg",l:"sat",z:0,b:[[27.527758,32.519531],[29.840644,35.15625]]},
- {f:"topo-c13.jpg",l:"topo",z:11,b:[[28.497661,33.793945],[28.998532,34.541016]]},
- {f:"sat-c13.jpg",l:"sat",z:11,b:[[28.497661,33.793945],[28.998532,34.541016]]},
- {f:"topo-s13.jpg",l:"topo",z:11,b:[[27.683528,34.145508],[28.07198,34.453125]]},
- {f:"sat-s13.jpg",l:"sat",z:11,b:[[27.683528,34.145508],[28.07198,34.453125]]},
- {f:"topo-d14.jpg",l:"topo",z:13,b:[[28.671311,34.189453],[28.960089,34.519043]]},
- {f:"topo-k14.jpg",l:"topo",z:13,b:[[28.516969,33.859863],[28.72913,34.013672]]},
- {f:"sat-d14.jpg",l:"sat",z:13,b:[[28.671311, 34.189453], [28.960089, 34.519043]]},
- {f:"topo-d15nw.jpg",l:"topo",z:14,b:[[28.8158, 34.211426], [28.931247, 34.354248]]},
- {f:"topo-d15ne.jpg",l:"topo",z:14,b:[[28.8158, 34.343262], [28.931247, 34.475098]]},
- {f:"topo-d15sw.jpg",l:"topo",z:14,b:[[28.719496, 34.211426], [28.825425, 34.354248]]},
- {f:"topo-d15se.jpg",l:"topo",z:14,b:[[28.719496, 34.343262], [28.825425, 34.475098]]}
-];
 const ETAPES=[
  {n:1,lat:27.97948,lon:34.39457,name:"Aéroport de Sharm",when:"dim. 27/12, 4 h",text:"Visa et change au même guichet, puis minibus de Moussa (7 pers.). Trois amis arrivent plus tard.",lz:10},
  {n:2,lat:28.6498,lon:33.89724,name:"Écolodge Al Karm",when:"27 → 28/12",text:"Nuit en pension complète. Le 28/12 : rando jusqu'au col du vent (Naqb El Hawa) avec un guide local.",lz:9},
@@ -447,8 +398,6 @@ const qs=new URLSearchParams(location.search);
 let gpsOn=false,watch=null,timer=null,me=null,acc=null,first=true,pos=null,follow=false;
 let heading=null,compassAsked=false,oriRaf=0;
 let tgt=null,tline=null,navRaf=0,pin=null;
-let cur=null,paused=false,wake=null,recTimer=null;
-let tracks=LS.get("sinai-traces-v1",[]);if(!Array.isArray(tracks))tracks=[];
 let sheetState="closed",tab="etapes";
 let base=LS.get("sinai-fond","topo")==="sat"?"sat":"topo";
 const ICON={
@@ -457,30 +406,51 @@ const ICON={
  arrow:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 39 43 24 34 9 43z" fill="#fff"/></svg>',
  sat:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="14" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3"/><circle cx="24" cy="24" r="5" fill="#fff" fill-opacity=".5"/></svg>',
  share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/></svg>',
+ dots:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+ addsq:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
  chev:'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>'
 };
 
 /* ---------- carte ---------- */
-const R11=L.latLngBounds(M[0].b);
-const map=L.map("map",{zoomControl:false,zoomSnap:0.25,minZoom:7.5,maxZoom:17,attributionControl:false,maxBounds:R11,maxBoundsViscosity:1});
+const R11=L.latLngBounds([[27.527758,32.519531],[29.840644,35.15625]]);
+const map=L.map("map",{zoomControl:false,zoomSnap:0.25,minZoom:7.5,maxZoom:16,attributionControl:false,maxBounds:R11,maxBoundsViscosity:1});
 const fitMin=()=>map.setMinZoom(Math.max(7.5,map.getBoundsZoom(R11,true)));
 const padOpt=(maxZoom)=>{const o=desk.matches?{paddingTopLeft:[410,70],paddingBottomRight:[80,30]}:{paddingTopLeft:[24,130],paddingBottomRight:[74,90]};if(maxZoom)o.maxZoom=maxZoom;return o};
-map.createPane("base").style.zIndex=200;
 L.control.scale({imperial:false,position:"bottomleft"}).addTo(map);
 fitMin();map.fitBounds(L.latLngBounds(ETAPES.map(e=>[e.lat,e.lon])),padOpt());
-const ov={};
-function refresh(){
- const z=map.getZoom(),vb=map.getBounds().pad(0.3);
- for(const m of M){
-  const want=m.l===base&&z>=m.z&&vb.intersects(L.latLngBounds(m.b));
-  let o=ov[m.f];
-  if(want&&!o)o=ov[m.f]=L.imageOverlay(m.f,m.b,{pane:"base",zIndex:m.z+1});
-  if(want&&!map.hasLayer(o))o.addTo(map);
-  if(!want&&o&&map.hasLayer(o))map.removeLayer(o);
- }
+
+/* ---------- tuiles hors ligne (paquets) ---------- */
+let TI=null;
+const tileIdx={topo:{},sat:{}},K=(x,y)=>x*262144+y,packP={},bmpP=new Map();
+const ready=fetch("tuiles.json").then(r=>r.json()).then(j=>{TI=j;for(const l of ["topo","sat"])for(const [z,arr] of Object.entries(j.tiles[l])){const m=new Map();for(const [x,y,p,o,n] of arr)m.set(K(x,y),[p,o,n]);tileIdx[l][z]=m}});
+const packBlob=i=>packP[i]||(packP[i]=fetch(TI.packs[i]).then(r=>{if(!r.ok)throw new Error(TI.packs[i]);return r.blob()}).catch(e=>{delete packP[i];throw e}));
+const decode=b=>window.createImageBitmap?createImageBitmap(b):new Promise((res,rej)=>{const u=URL.createObjectURL(b),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=e=>{URL.revokeObjectURL(u);rej(e)};i.src=u});
+function tileBmp(l,z,x,y){
+ const m=tileIdx[l][z],e=m&&m.get(K(x,y));if(!e)return null;
+ const key=l+z+"/"+x+"/"+y;let p=bmpP.get(key);
+ if(!p){p=packBlob(e[0]).then(b=>decode(b.slice(e[1],e[1]+e[2],"image/webp")));p.catch(()=>bmpP.delete(key));bmpP.set(key,p);if(bmpP.size>600)bmpP.delete(bmpP.keys().next().value)}
+ return p;
 }
+async function drawTile(g,l,z,x,y,dx,dy,S,sharp){
+ const mz=TI.max[l];let done=false;
+ for(let zz=Math.min(z,mz);zz>=8&&!done;zz--){
+  const d=z-zz,ax=Math.floor(x/2**d),ay=Math.floor(y/2**d),p=tileBmp(l,zz,ax,ay);if(!p)continue;
+  try{const b=await p,s=256/2**d;g.drawImage(b,(x-ax*2**d)*s,(y-ay*2**d)*s,s,s,dx,dy,S,S);done=true}catch{}
+ }
+ if(!done){g.fillStyle=l==="sat"?"#0b2733":"#bfe3ee";g.fillRect(dx,dy,S,S)}
+ if(sharp&&z<mz){const h=S/2;await Promise.all([0,1,2,3].map(async i=>{const p=tileBmp(l,z+1,2*x+(i&1),2*y+(i>>1));if(!p)return;try{g.drawImage(await p,dx+(i&1)*h,dy+(i>>1)*h,h,h)}catch{}}))}
+}
+const retina=()=>(window.devicePixelRatio||1)>=1.5;
+const PackLayer=L.GridLayer.extend({createTile(c,done){
+ const r=retina()?2:1,cv=document.createElement("canvas");cv.width=cv.height=256*r;
+ const g=cv.getContext("2d");g.imageSmoothingQuality="high";
+ ready.then(()=>drawTile(g,this.options.layer,c.z,c.x,c.y,0,0,256*r,r>1)).then(()=>done(null,cv),e=>done(e,cv));
+ return cv;
+}});
+const baseLayers={topo:new PackLayer({layer:"topo",maxZoom:16,bounds:R11,keepBuffer:3,updateWhenZooming:false}),sat:new PackLayer({layer:"sat",maxZoom:16,bounds:R11,keepBuffer:3,updateWhenZooming:false})};
+function refresh(){for(const k in baseLayers){if(k===base){if(!map.hasLayer(baseLayers[k]))baseLayers[k].addTo(map)}else if(map.hasLayer(baseLayers[k]))map.removeLayer(baseLayers[k])}map.getContainer().style.background=base==="sat"?"#0b2733":"#bfe3ee"}
 function zc(){const z=map.getZoom(),c=map.getContainer();[9,10,11,12,13].forEach(t=>c.classList.toggle("lt"+t,z<t))}
-map.on("moveend zoomend",refresh);map.on("zoomend",zc);
+map.on("zoomend",zc);
 refresh();zc();
 $("z-in").onclick=()=>map.zoomIn();$("z-out").onclick=()=>map.zoomOut();
 
@@ -504,22 +474,24 @@ function niceLen(m){const p=10**Math.floor(Math.log10(m));for(const s of [5,2,1]
 
 async function render(){
  try{await document.fonts.ready}catch{}
+ await ready;
  const s=map.getSize(),k=Math.min(4,2600/Math.max(s.x,s.y));
  const W=Math.round(s.x*k),H=Math.round(s.y*k);
  const cv=document.createElement("canvas");cv.width=W;cv.height=H;
- const g=cv.getContext("2d");
+ const g=cv.getContext("2d");g.imageSmoothingQuality="high";
  g.fillStyle=base==="sat"?"#0b2733":"#bfe3ee";g.fillRect(0,0,W,H);
  const z=map.getZoom(),vb=map.getBounds();
- const list=M.filter(m=>m.l===base&&z>=m.z&&vb.intersects(L.latLngBounds(m.b))).sort((a,b)=>a.z-b.z);
- for(const m of list){
-  const im=await load(m.f);
-  const a=map.latLngToContainerPoint([m.b[1][0],m.b[0][1]]),c=map.latLngToContainerPoint([m.b[0][0],m.b[1][1]]);
-  g.drawImage(im,a.x*k,a.y*k,(c.x-a.x)*k,(c.y-a.y)*k);
+ const tz=Math.max(8,Math.min(TI.max[base],Math.round(z+Math.log2(k)))),sc=map.getZoomScale(z,tz)*k;
+ const o=map.project(map.containerPointToLatLng([0,0]),tz),nw=map.project(vb.getNorthWest(),tz),se=map.project(vb.getSouthEast(),tz);
+ const jobs=[];
+ for(let x=Math.floor(nw.x/256);x<=Math.floor(se.x/256);x++)for(let y=Math.floor(nw.y/256);y<=Math.floor(se.y/256);y++){
+  const dx=Math.floor((x*256-o.x)*sc),dy=Math.floor((y*256-o.y)*sc),S=Math.ceil(256*sc)+1;
+  jobs.push(drawTile(g,base,tz,x,y,dx,dy,S,false));
  }
+ await Promise.all(jobs);
  const pt=ll=>{const p=map.latLngToContainerPoint(ll);return [p.x*k,p.y*k]};
  const lbl=(x,y,t,col,sz=13)=>{g.font=`700 ${sz*k}px Overpass, sans-serif`;g.textBaseline="middle";g.lineJoin="round";g.lineWidth=3.5*k;g.strokeStyle="rgba(255,255,255,.95)";g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)};
  const circ=(x,y,r,fill)=>{g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=fill;g.fill();g.lineWidth=2*k;g.strokeStyle="#fff";g.stroke()};
- for(const t of tracks){if(!t.show||t.pts.length<2)continue;g.save();g.strokeStyle=t.imp?"#2a7de1":"#ff6a00";g.lineWidth=4*k;g.lineJoin="round";g.beginPath();t.pts.forEach((p,i)=>{const [x,y]=pt([p[0],p[1]]);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.restore()}
  if(on("lay-transferts")){g.save();g.strokeStyle="#d6127e";g.lineWidth=2.5*k;g.setLineDash([6*k,6*k]);for(const l of LINES){g.beginPath();l.forEach((ll,i)=>{const [x,y]=pt(ll);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}g.restore()}
  const pts=(arr,col)=>arr.forEach(p=>{if(!vb.contains([p.lat,p.lon]))return;const [x,y]=pt([p.lat,p.lon]);circ(x,y,6*k,col);if(z>=p.lz)lbl(x+10*k,y,p.name,"#13242e")});
  if(on("lay-decouvrir"))pts(DECOUVRIR,"#13242e");
@@ -703,7 +675,7 @@ function onPos(p){
  const mode=$("gps-freq").value,when=mode==="cont"?"":` Prochaine mise à jour dans ${mode==="30"?"30 s":"2 min"}.`;
  gs(`${fr(ll[0],5)}° N, ${fr(ll[1],5)}° E (± ${Math.round(r)} m)${alt!=null?`\nAltitude ≈ ${fmtInt(alt)} m.`:""}${when}`);
  $("g-alt").textContent=alt!=null?`${fmtInt(alt)} m`:"Position";$("g-acc").textContent=`± ${Math.round(r)} m`;
- fabState();rec(p);nav();
+ fabState();nav();
 }
 function onErr(e){
  const t=e.code===1?"Localisation refusée : autorise-la dans les réglages du téléphone.":"Position introuvable pour l'instant ; réessaie à découvert.";
@@ -722,7 +694,6 @@ function gpsStart(){
 }
 function gpsStop(){
  gpsOn=false;follow=false;stopWatch();me&&map.removeLayer(me);acc&&map.removeLayer(acc);me=acc=null;pos=null;gs("");fabState();nav();
- if(cur&&!paused)toast("Trace en pause tant que le GPS est arrêté.");
 }
 $("fab-gps").onclick=()=>{askCompass();if(!gpsOn){follow=true;gpsStart();return}follow=true;if(pos)map.setView(pos.ll,Math.max(map.getZoom(),14));fabState()};
 $("g-stop").onclick=gpsStop;
@@ -831,97 +802,8 @@ function renderAller(){
  else $("a-sum").textContent=gpsOn?"Recherche de ta position…":"Active ta position pour voir la distance et la direction.";
 }
 
-/* ---------- traces ---------- */
-const TK="sinai-traces-v1";
-const ts=t=>{$("trk-status").textContent=t};
-const saveT=()=>{try{localStorage.setItem(TK,JSON.stringify(tracks.map(({_del,...t})=>t)))}catch{ts("Mémoire du téléphone pleine : exporte puis supprime une ancienne trace.")}};
-const gTracks=L.layerGroup().addTo(map),tLines={};
-function drawTrack(t){if(tLines[t.id]){gTracks.removeLayer(tLines[t.id]);delete tLines[t.id]}if(t.show&&t.pts.length>1)tLines[t.id]=L.polyline(t.pts.map(p=>[p[0],p[1]]),{color:t.imp?"#2a7de1":"#ff6a00",weight:5,opacity:.9,lineJoin:"round",interactive:false}).addTo(gTracks)}
-function stats(t){let d=0,up=0,dn=0,last=null,ref=null;for(const p of t.pts){if(last)d+=dist(last,p);last=p;const e=p[3];if(e==null)continue;if(ref==null)ref=e;else if(e-ref>=5){up+=e-ref;ref=e}else if(ref-e>=5){dn+=ref-e;ref=e}}const n=t.pts.length,dur=n>1&&t.pts[0][2]&&t.pts[n-1][2]?t.pts[n-1][2]-t.pts[0][2]:0;return {d,up:Math.round(up),dn:Math.round(dn),dur}}
-const statLine=t=>{const s=stats(t);return `${fmtD(s.d)}${s.dur?` en ${fmtDur(s.dur)}`:""}, montée ${s.up} m, descente ${s.dn} m`};
-function rec(p){
- if(!cur||paused||p.coords.accuracy>60)return;
- const ll=[p.coords.latitude,p.coords.longitude],last=cur.pts[cur.pts.length-1];
- if(last&&dist(last,ll)<10)return;
- const e=elev(ll[0],ll[1]);
- cur.pts.push([+ll[0].toFixed(6),+ll[1].toFixed(6),p.timestamp,e!=null?Math.round(e):(p.coords.altitude!=null?Math.round(p.coords.altitude):null)]);
- saveT();drawTrack(cur);renderTracks();recUI();profile();
-}
-function recUI(){
- const live=!!cur;$("hud-rec").hidden=!live;$("fab-rec").hidden=live;$("rec-idle").hidden=live;$("rec-live").hidden=!live;
- if(!live)return;
- const s=stats(cur);
- $("hud-rec").classList.toggle("paused",paused);
- $("r-lbl").textContent=paused?"En pause":"Enregistrement";
- $("r-d").textContent=fmtD(s.d);$("r-t").textContent=fmtDur(Date.now()-cur.t0);$("r-up").textContent=`montée ${s.up} m`;
- $("r-pause").innerHTML=paused?ICON.play:ICON.pause;$("r-pause").setAttribute("aria-label",paused?"Reprendre":"Mettre en pause");
- $("rec-pause").innerHTML=(paused?ICON.play+"Reprendre":ICON.pause+"Pause");
-}
-async function lockScreen(){if(!$("keep-awake").checked||!("wakeLock" in navigator))return;try{wake=await navigator.wakeLock.request("screen")}catch{}}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&cur&&!paused)lockScreen()});
-const two=n=>String(n).padStart(2,"0");
-function startRec(){
- if(cur)return;
- askCompass();
- if(!gpsStart())return;
- const d=new Date();
- cur={id:Date.now(),t0:Date.now(),name:`Trace du ${two(d.getDate())}/${two(d.getMonth()+1)} à ${two(d.getHours())} h ${two(d.getMinutes())}`,pts:[],show:true};
- tracks.unshift(cur);paused=false;saveT();lockScreen();
- clearInterval(recTimer);recTimer=setInterval(recUI,15000);
- ts("C'est parti : la trace s'enregistre tous les 10 m environ.");
- toast("Enregistrement lancé. Garde l'appli ouverte.");
- renderTracks();recUI();$("prof-src").value=String(cur.id);profile();
-}
-function pauseRec(){if(!cur)return;paused=!paused;if(paused){wake&&wake.release().catch(()=>{});wake=null}else lockScreen();recUI()}
-function stopRec(){
- if(!cur)return;const t=cur;cur=null;paused=false;clearInterval(recTimer);wake&&wake.release().catch(()=>{});wake=null;
- if(t.pts.length<2){tracks=tracks.filter(x=>x!==t);ts("Trace trop courte : rien n'a été gardé.");toast("Trace trop courte : rien n'a été gardé.")}
- else{ts(`Trace gardée : ${statLine(t)}.`);toast(`Trace gardée : ${fmtD(stats(t).d)}.`,"Voir",()=>openTab("traces","half"))}
- saveT();drawTrack(t);renderTracks();recUI();profile();
-}
-$("fab-rec").onclick=startRec;$("rec-start").onclick=startRec;
-$("r-pause").onclick=e=>{e.stopPropagation();pauseRec()};$("rec-pause").onclick=pauseRec;
-$("r-stop").onclick=e=>{e.stopPropagation();stopRec()};$("rec-stop").onclick=stopRec;
-$("hud-rec").onclick=()=>openTab("traces","half");
-function gpx(t){
- const pts=t.pts.map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}">${p[3]!=null?`<ele>${p[3]}</ele>`:""}${p[2]?`<time>${new Date(p[2]).toISOString()}</time>`:""}</trkpt>`).join("\n");
- return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Carte du Sinaï Sud" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>${esc(t.name)}</name><trkseg>\n${pts}\n</trkseg></trk>\n</gpx>\n`;
-}
-function renderTracks(){
- $("tracks").innerHTML=tracks.length?tracks.map(t=>`<div class="trk" data-id="${t.id}"><div class="trk-h"><div><b>${esc(t.name)}</b>${t===cur?' <span class="live">en cours</span>':""}<small>${statLine(t)}</small></div><input type="checkbox" class="swi" data-a="show" aria-label="Afficher sur la carte" ${t.show?"checked":""}></div><div class="acts"><button class="btn sm" type="button" data-a="zoom">Voir</button><button class="btn sm" type="button" data-a="prof">Profil</button><button class="btn sm" type="button" data-a="gpx">GPX</button>${t===cur?"":`<button class="btn sm${t._del?" danger":""}" type="button" data-a="del">${t._del?"Confirmer":"Supprimer"}</button>`}</div></div>`).join(""):'<p class="empty">Aucune trace pour l\'instant. Lance un enregistrement au départ de la rando, ou importe un fichier GPX.</p>';
- const sel=$("prof-src"),v=sel.value;
- sel.innerHTML=tracks.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("");
- if([...sel.options].some(o=>o.value===v))sel.value=v;
- $("prof-trk-wrap").hidden=!tracks.length;
-}
-$("tracks").addEventListener("click",ev=>{
- const b=ev.target.closest("[data-a]");if(!b||b.dataset.a==="show")return;const box=b.closest(".trk"),t=tracks.find(x=>String(x.id)===box.dataset.id);if(!t)return;const a=b.dataset.a;
- if(a==="zoom"&&t.pts.length>1){closeSheet();if(!t.show){t.show=true;saveT();drawTrack(t);renderTracks()}map.fitBounds(L.latLngBounds(t.pts.map(p=>[p[0],p[1]])),padOpt(16))}
- if(a==="prof"){$("prof-src").value=String(t.id);profile();$("prof-trk-wrap").scrollIntoView({behavior:"smooth",block:"start"})}
- if(a==="gpx"){const blob=new Blob([gpx(t)],{type:"application/gpx+xml"});const l=document.createElement("a");l.href=URL.createObjectURL(blob);l.download=t.name.replace(/[^\p{L}\p{N} _-]+/gu," ").replace(/\s+/g," ").trim()+".gpx";document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove()},5000)}
- if(a==="del"){if(!t._del){t._del=true;renderTracks();setTimeout(()=>{t._del=false;renderTracks()},4000);return}tracks=tracks.filter(x=>x!==t);if(tLines[t.id]){gTracks.removeLayer(tLines[t.id]);delete tLines[t.id]}saveT();renderTracks();profile()}
-});
-$("tracks").addEventListener("change",ev=>{if(ev.target.dataset.a!=="show")return;const box=ev.target.closest(".trk"),t=tracks.find(x=>String(x.id)===box.dataset.id);if(t){t.show=ev.target.checked;saveT();drawTrack(t)}});
-$("gpx-in").addEventListener("change",async()=>{
- const f=$("gpx-in").files[0];if(!f)return;
- try{
-  const doc=new DOMParser().parseFromString(await f.text(),"application/xml");
-  let nodes=[...doc.getElementsByTagName("trkpt")];if(!nodes.length)nodes=[...doc.getElementsByTagName("rtept")];
-  const pts=nodes.map(n=>{const la=+n.getAttribute("lat"),lo=+n.getAttribute("lon"),te=n.getElementsByTagName("time")[0],ee=n.getElementsByTagName("ele")[0],e=elev(la,lo);return [la,lo,te?Date.parse(te.textContent)||0:0,e!=null?Math.round(e):(ee?Math.round(+ee.textContent):null)]}).filter(p=>isFinite(p[0])&&isFinite(p[1]));
-  if(pts.length<2){ts("Aucune trace lisible dans ce fichier.");return}
-  const nm=doc.getElementsByTagName("name")[0];
-  const t={id:Date.now(),name:(nm&&nm.textContent.trim())||f.name.replace(/\.gpx$/i,""),pts,show:true,imp:true};
-  tracks.unshift(t);saveT();drawTrack(t);renderTracks();ts(`Trace importée : ${statLine(t)}.`);
-  $("prof-src").value=String(t.id);profile();
-  closeSheet();map.fitBounds(L.latLngBounds(pts.map(p=>[p[0],p[1]])),padOpt(16));
-  toast(`Trace importée : ${fmtD(stats(t).d)}.`,"Voir",()=>openTab("traces","half"));
- }catch{ts("Fichier GPX illisible.")}
- $("gpx-in").value="";
-});
-tracks.forEach(t=>{t.show=t.show!==false;drawTrack(t)});
-
-/* ---------- profils d'altitude ---------- */
-$("prof-src").addEventListener("change",profile);
+/* ---------- profil d'altitude ---------- */
+function stats(t){let up=0,dn=0,ref=null;for(const p of t.pts){const e=p[3];if(e==null)continue;if(ref==null)ref=e;else if(e-ref>=5){up+=e-ref;ref=e}else if(ref-e>=5){dn+=ref-e;ref=e}}return {up:Math.round(up),dn:Math.round(dn)}}
 function drawProf(box,info,pts,line){
  const xs=[],ys=[];let d=0;
  pts.forEach((p,i)=>{if(i)d+=dist(pts[i-1],p);if(p[3]!=null){xs.push(d);ys.push(p[3])}});
@@ -940,13 +822,11 @@ function profile(){
  if(!tgt){tb.innerHTML="";ti.textContent=""}
  else if(!pos){tb.innerHTML="";ti.textContent="Active ta position pour voir le relief entre toi et la destination."}
  else{const a=pos.ll,b=[tgt.lat,tgt.lon],n=120,pts=[];for(let i=0;i<=n;i++){const la=a[0]+(b[0]-a[0])*i/n,lo=a[1]+(b[1]-a[1])*i/n;pts.push([la,lo,0,elev(la,lo)])}drawProf(tb,ti,pts,true)}
- const t=tracks.find(x=>String(x.id)===$("prof-src").value)||tracks[0];
- if(t)drawProf($("prof-trk"),$("prof-trk-info"),t.pts,false);
 }
-const proRO=new ResizeObserver(()=>profile());proRO.observe($("prof-tgt"));proRO.observe($("prof-trk"));
+const proRO=new ResizeObserver(()=>profile());proRO.observe($("prof-tgt"));
 
 /* ---------- hors ligne et installation ---------- */
-const SHELL="sinai-app-v3",TILES="sinai-tuiles-v1",CORE=["./", "index.html", "manifest.webmanifest", "overpass-local.css", "overpass-latin-068c70.woff2", "overpass-latin-ext-b3b944.woff2", "leaflet.css", "leaflet.js", "jspdf.umd.min.js", "icon-192.png", "icon-512.png", "icon-512-maskable.png", "apple-touch-icon.png", "thumb-topo.jpg", "thumb-sat.jpg"],HEAVY=[["topo-r11.jpg", 2795772], ["sat-r11.jpg", 3258921], ["topo-c13.jpg", 3291412], ["sat-c13.jpg", 2922539], ["topo-s13.jpg", 702638], ["sat-s13.jpg", 730780], ["topo-d14.jpg", 3304657], ["topo-k14.jpg", 1253128], ["sat-d14.jpg", 3140227], ["topo-d15nw.jpg", 1661834], ["topo-d15ne.jpg", 1790791], ["topo-d15sw.jpg", 1536955], ["topo-d15se.jpg", 1540269], ["dem-c12.png", 2828504]];
+const SHELL="sinai-app-v4",TILES="sinai-tuiles-v2",CORE=["./", "index.html", "manifest.webmanifest", "tuiles.json", "overpass-local.css", "overpass-latin-068c70.woff2", "overpass-latin-ext-b3b944.woff2", "leaflet.css", "leaflet.js", "jspdf.umd.min.js", "icon-192.png", "icon-512.png", "icon-512-maskable.png", "apple-touch-icon.png", "thumb-topo.jpg", "thumb-sat.jpg"],HEAVY=[["topo-08-1.bin", 47790], ["topo-09-1.bin", 191604], ["topo-10-1.bin", 746584], ["topo-11-1.bin", 2732666], ["topo-12-1.bin", 1349356], ["topo-13-1.bin", 3278670], ["topo-13-2.bin", 1902012], ["topo-14-1.bin", 3290354], ["topo-14-2.bin", 2321098], ["topo-15-1.bin", 3290322], ["topo-15-2.bin", 3297372], ["topo-15-3.bin", 3296220], ["topo-15-4.bin", 601652], ["sat-08-1.bin", 44012], ["sat-09-1.bin", 168832], ["sat-10-1.bin", 744260], ["sat-11-1.bin", 3286558], ["sat-11-2.bin", 60814], ["sat-12-1.bin", 1454316], ["sat-13-1.bin", 3294876], ["sat-13-2.bin", 1269372], ["sat-14-1.bin", 3289984], ["sat-14-2.bin", 376524], ["dem-c12.png", 2828504]];
 const TOTAL=HEAVY.reduce((a,h)=>a+h[1],0),MB=b=>Math.max(0,Math.round(b/1048576));
 const UA=navigator.userAgent,isIOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(UA);
 const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
@@ -968,6 +848,7 @@ async function offCheck(){
 async function offDownload(){
  if(dling||off.state==="ready"||off.state==="nosupport")return;
  dling=true;off.state="dl";off.err="";renderOff();
+ if(standalone())toast(`Téléchargement de la carte pour le hors ligne (${MB(TOTAL-off.done)} Mo) : garde l'appli ouverte.`,null,null,7000);
  try{
   const s=await caches.open(SHELL),t=await caches.open(TILES);
   for(const f of off.miss.c){const r=await fetch(f,{cache:"no-cache"});if(!r.ok)throw new Error(f);await s.put(f,r)}
@@ -977,10 +858,17 @@ async function offDownload(){
  dling=false;await offCheck();
  if(off.state==="ready")toast("Carte prête : elle marche maintenant sans réseau.");
 }
+const isCriOS=/CriOS/.test(UA),isFxiOS=/FxiOS|EdgiOS|OPiOS/.test(UA),safariV=+((UA.match(/Version\/(\d+)/)||[])[1]||0);
+const uib=(ic,t)=>`<span class="uib">${ic}${t?" "+t:""}</span>`;
+const copyBtn='<div class="stack"><button class="btn sm" type="button" data-copylink>Copier le lien de la carte</button></div>';
 function installHtml(){
  if(standalone())return '<p class="okline">✓ Appli installée sur ce téléphone.</p>';
  if(bip)return '<div class="stack"><button class="btn main block" type="button" data-install>Installer l\'appli</button></div>';
- if(isIOS)return `<ol class="how"><li>Dans <b>Safari</b>, touche ${ICON.share} <b>Partager</b>.</li><li>Choisis <b>« Sur l'écran d'accueil »</b>, puis <b>Ajouter</b>.</li><li>Ouvre <b>Sinaï</b> depuis l'écran d'accueil.</li></ol><p class="note">Lien ouvert dans WhatsApp ? Ouvre-le d'abord dans Safari.</p>`;
+ const end=(nav_)=>`<li>Choisis ${uib(ICON.addsq,"Sur l'écran d'accueil")} (fais défiler la liste si besoin).</li><li>Laisse l'option « app web » activée si elle apparaît, puis touche <b>Ajouter</b>.</li><li>Ferme ${nav_} et ouvre <b>Sinaï</b> depuis l'écran d'accueil, en wifi : la carte se télécharge, la pastille passe au vert « Hors ligne ».</li>`;
+ if(isIOS&&isCriOS)return `<p class="note" style="margin-top:6px">Dans <b>Google Chrome</b> sur iPhone :</p><ol class="how"><li>Touche ${uib(ICON.share,"Partager")} dans la barre d'adresse (en haut à droite, ou en bas si ta barre est en bas).<span class="note">Pas d'icône ? Touche ${uib(ICON.dots,"")} puis « Partager ».</span></li>${end("Chrome")}</ol><p class="note">L'option manque ? Mets Chrome à jour, ou ouvre le lien dans Safari.</p>${copyBtn}`;
+ if(isIOS&&isFxiOS)return `<ol class="how"><li>Touche ${uib(ICON.share,"Partager")} (ou le menu ${uib(ICON.dots,"")} puis « Partager »).</li>${end("le navigateur")}</ol><p class="note">L'option manque ? Copie le lien et ouvre-le dans Safari ou Chrome.</p>${copyBtn}`;
+ if(isIOS){const first=safariV>=26?`Touche ${uib(ICON.dots,"")} à droite de la barre d'adresse, puis ${uib(ICON.share,"Partager")}.`:`Touche ${uib(ICON.share,"Partager")} dans la barre en bas.`;
+  return `<p class="note" style="margin-top:6px">Dans <b>Safari</b> :</p><ol class="how"><li>${first}</li>${end("Safari")}</ol><p class="note">Lien ouvert dans WhatsApp ? Ouvre-le d'abord dans Safari ou Chrome.</p>${copyBtn}`}
  if(isAndroid)return '<ol class="how"><li>Touche le menu <b>⋮</b> de Chrome.</li><li>Choisis <b>« Installer l\'application »</b> (ou « Ajouter à l\'écran d\'accueil »).</li></ol><p class="note">Lien ouvert dans WhatsApp ? Touche ⋮ puis « Ouvrir dans Chrome ».</p>';
  return '<p class="note">Sur ordinateur, l\'installation n\'est pas utile : envoie plutôt le lien sur ton téléphone.</p>';
 }
@@ -1004,10 +892,11 @@ function renderOff(){
   :off.err||`À faire avant de partir, en wifi : ${MB(TOTAL)} Mo.`;
  for(const id of ["off-status","w-status"])$(id).textContent=status;
  for(const id of ["off-bar","w-bar"]){$(id).hidden=!(st==="dl"||(st==="todo"&&off.done>0));$(id).firstElementChild.style.width=pct+"%"}
- for(const id of ["off-go","w-go"]){const b=$(id);b.hidden=st!=="todo";b.textContent=iosWeb?"Télécharger quand même dans Safari":off.err?"Réessayer":`Télécharger la carte (${MB(TOTAL-off.done)} Mo)`;b.classList.toggle("main",!iosWeb)}
+ for(const id of ["off-go","w-go"]){const b=$(id);b.hidden=st!=="todo";b.textContent=iosWeb?"Télécharger quand même ici, sans installer":off.err?"Réessayer":`Télécharger la carte (${MB(TOTAL-off.done)} Mo)`;b.classList.toggle("main",!iosWeb)}
  const ih=installHtml();if($("off-install").dataset.h!==ih){$("off-install").innerHTML=ih;$("off-install").dataset.h=ih}if($("w-install").dataset.h!==ih){$("w-install").innerHTML=ih;$("w-install").dataset.h=ih}
 }
 document.addEventListener("click",async e=>{
+ const c=e.target.closest("[data-copylink]");if(c){try{await navigator.clipboard.writeText(location.origin+location.pathname);c.textContent="Lien copié"}catch{c.textContent=location.origin+location.pathname}return}
  const b=e.target.closest("[data-install]");if(!b||!bip)return;
  bip.prompt();try{await bip.userChoice}catch{}bip=null;renderOff();
 });
@@ -1039,12 +928,11 @@ addEventListener("online",renderOff);addEventListener("offline",renderOff);
 /* ---------- démarrage ---------- */
 fillTargets();
 {const sv=LS.get("sinai-cible",null);if(sv&&sv.k){if(sv.k==="pin")pinTarget(sv.lat,sv.lon);setTarget(sv.k)}}
-renderTracks();recUI();fabState();showPane(tab);setSheet("closed");drawNav();
+fabState();showPane(tab);setSheet("closed");drawNav();
 const conn=navigator.connection,metered=!!(conn&&(conn.saveData||conn.type==="cellular"));
 offCheck().then(s=>{if(s==="todo"&&!(isIOS&&!standalone())&&!metered)offDownload();if(navigator.serviceWorker&&navigator.serviceWorker.controller)caches.keys().then(ks=>ks.filter(k=>k.startsWith("sinai-")&&k!==SHELL&&k!==TILES).forEach(k=>caches.delete(k))).catch(()=>{})});
 const act=qs.get("action");
 if(act==="gps"){follow=true;gpsStart()}
-else if(act==="rec")startRec();
 else if(act==="aller")openTab("aller","half");
 else if(qs.has("installer")||(!standalone()&&!LS.get("sinai-accueil-vu",0)))showWelcome();
 if(act||qs.has("installer"))history.replaceState(null,"",location.pathname);

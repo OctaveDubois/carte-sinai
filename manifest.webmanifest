@@ -26,7 +26,7 @@
   }
  ],
  "id": "./",
- "description": "Carte hors ligne du voyage dans le Sinaï Sud : étapes, rando dans le désert, guidage, traces et altitude.",
+ "description": "Carte hors ligne du voyage dans le Sinaï Sud : étapes, rando dans le désert, guidage et altitude.",
  "orientation": "any",
  "categories": [
   "travel",
@@ -37,17 +37,6 @@
    "name": "Me localiser",
    "short_name": "Ma position",
    "url": "./?action=gps",
-   "icons": [
-    {
-     "src": "icon-192.png",
-     "sizes": "192x192"
-    }
-   ]
-  },
-  {
-   "name": "Enregistrer ma trace",
-   "short_name": "Enregistrer",
-   "url": "./?action=rec",
    "icons": [
     {
      "src": "icon-192.png",
