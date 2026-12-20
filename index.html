@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carte du Sinaï Sud</title>
+<meta name="theme-color" content="#13242e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sinaï">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="overpass-local.css">
+<link rel="stylesheet" href="leaflet.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e6eef1);--mute:light-dark(#566770,#9fb3bb);--rule:light-dark(#dcdccf,#24384280);--sea:#bfe3ee;--brown:#a8551b;--mag:#d6127e;--panel:light-dark(#ffffff,#122631)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip;display:grid;grid-template-rows:auto minmax(0,1fr)}
+h1,h2{font-weight:800;line-height:1.05;margin:0}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:14px max(16px,2.2vw) 12px;border-bottom:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+header h1{font-size:clamp(26px,3.2vw,38px)}
+header p{margin:0;color:var(--mute);font-size:15px}
+</style>
+<header>
+<h1>Carte du Sinaï Sud</h1>
+<p>Notre voyage du 27/12 au 6/1 : étapes, rando avec Djoma et lieux à découvrir.</p>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+#map{background:var(--sea);min-height:0}
+aside{background:var(--panel);border-left:1px solid var(--rule);overflow:auto;padding:16px 18px 24px}
+aside section{padding:14px 0;border-bottom:1px solid var(--rule)}
+aside section:first-child{padding-top:0}
+aside h2{font-size:16px;margin-bottom:10px}
+.opt{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer;font-size:15px}
+.opt input{width:20px;height:20px;accent-color:var(--mag);margin:0}
+.sw{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px #0003}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{min-height:44px;border:1px solid var(--rule);background:var(--bg);border-radius:8px;padding:8px 10px;cursor:pointer;text-align:left;font-size:14px;line-height:1.2}
+.btn:hover{border-color:var(--mag)}
+.btn.main{background:var(--mag);border-color:var(--mag);color:#fff;font-weight:700;text-align:center}
+.btn:disabled{opacity:.5;cursor:default}
+ol.st{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+ol.st button{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;width:100%;border:0;background:none;text-align:left;padding:7px 4px;border-radius:6px;cursor:pointer}
+ol.st button:hover{background:var(--bg)}
+ol.st b{width:24px;height:24px;border-radius:50%;background:var(--mag);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}
+ol.st span{font-size:14px;line-height:1.3}
+ol.st small{display:block;color:var(--mute);font-size:13px}
+.coord{font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.coord code{font:700 14px Overpass,monospace}
+label.f{display:block;font-size:13px;color:var(--mute);margin:8px 0 4px}
+.in{width:100%;min-height:44px;font-size:16px;border:1px solid var(--rule);border-radius:8px;padding:8px 10px;background:var(--bg)}
+.row{display:grid;gap:8px;margin-top:10px}
+.gpsbtn{width:34px;height:34px;display:grid;place-items:center;background:#fff;color:#13242e;border:2px solid rgba(0,0,0,.2);border-radius:4px;cursor:pointer;padding:0}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+#exp-status{font-size:13px;color:var(--mute);margin:8px 0 0;min-height:1.2em}
+.attr{font-size:13px;color:var(--mute);padding-top:14px;line-height:1.4}
+.attr a{color:inherit}
+.pin{background:var(--mag);color:#fff;border:2px solid #fff;border-radius:50%;display:grid!important;place-items:center;font:800 12px/1 Overpass,sans-serif;box-shadow:0 1px 4px #0006}
+.leaflet-tooltip.lbl{background:none;border:0;box-shadow:none;padding:0;color:#13242e;font:700 13px/1.1 Overpass,sans-serif;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff,0 0 1px #fff}
+.leaflet-tooltip.lbl::before{display:none}
+.lt9 .lz9,.lt10 .lz10,.lt11 .lz11,.lt12 .lz12,.lt13 .lz13{display:none}
+.leaflet-popup-content{font:14px/1.45 Overpass,sans-serif;color:#13242e;margin:12px 14px}
+.leaflet-popup-content strong{font-size:15px}
+.leaflet-popup-content .when{color:#d6127e;font-weight:700}
+.leaflet-popup-content p{margin:6px 0}
+.leaflet-popup-content .ll{color:#566770;font-size:13px}
+@media(max-width:820px){body{display:block;height:auto}main{display:block}#map{height:64vh}aside{border-left:0;border-top:1px solid var(--rule)}}
+</style>
+<main>
+<div id="map" role="application" aria-label="Carte du Sinaï Sud"></div>
+<aside>
+<section>
+<h2>Fond de carte</h2>
+<label class="opt"><input type="radio" name="fond" id="fond-topo" value="topo" checked> Relief et sentiers</label>
+<label class="opt"><input type="radio" name="fond" id="fond-sat" value="sat"> Satellite</label>
+</section>
+<section>
+<h2>Repères</h2>
+<label class="opt"><input type="checkbox" id="lay-etapes" checked><span class="sw" style="background:var(--mag)"></span> Étapes du voyage</label>
+<label class="opt"><input type="checkbox" id="lay-rando" checked><span class="sw" style="background:var(--brown)"></span> Rando dans le désert</label>
+<label class="opt"><input type="checkbox" id="lay-transferts" checked><span class="sw" style="background:none;border:0;box-shadow:none;border-top:3px dashed var(--mag);border-radius:0;height:0"></span> Transferts (à vol d'oiseau)</label>
+<label class="opt"><input type="checkbox" id="lay-decouvrir" checked><span class="sw" style="background:#13242e"></span> À découvrir dans le Sinaï</label>
+</section>
+<section>
+<h2>Aller à</h2>
+<div class="views">
+<button class="btn" data-v="sinai">Tout le Sinaï Sud</button>
+<button class="btn" data-v="desert">Désert de la rando</button>
+<button class="btn" data-v="cath">Sainte-Catherine et Tarfa</button>
+<button class="btn" data-v="sharm">Sharm et Ras Mohammed</button>
+</div>
+</section>
+<section>
+<h2>Les étapes</h2>
+<ol class="st" id="steps"></ol>
+</section>
+<section>
+<h2>Ma position et coordonnées</h2>
+<button class="btn main" id="gps" style="width:100%">Me localiser (GPS)</button>
+<p id="gps-status" class="note"></p>
+<div class="coord" id="coord"><span>Touche la carte pour lire un point.</span></div>
+</section>
+<section>
+<h2>Exporter en PDF</h2>
+<label class="f" for="exp-title">Titre de la page</label>
+<input class="in" id="exp-title" placeholder="Titre automatique selon la vue">
+<label class="f" for="exp-orient">Format</label>
+<select class="in" id="exp-orient"><option value="landscape">A4 paysage</option><option value="portrait">A4 portrait</option></select>
+<div class="row">
+<button class="btn main" id="exp-one" disabled>Exporter la vue affichée</button>
+<button class="btn" id="exp-all" disabled>Exporter les 4 vues du voyage</button>
+</div>
+<p id="exp-status">Préparation de l'export…</p>
+</section>
+<p id="offline" class="note">Préparation du mode hors ligne…</p>
+<div class="attr">Fonds : <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA), données © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, SRTM · satellite : <a href="https://s2maps.eu">Sentinel-2 cloudless 2023</a> par EOX (données Copernicus modifiées, CC BY-NC-SA 4.0). Points d'après OpenStreetMap ; les tracés de transfert sont à vol d'oiseau.</div>
+</aside>
+</main>
+
+<script src="leaflet.js"></script>
+<script src="jspdf.umd.min.js"></script>
+<script>
+{
+const M=[
+ {f:"topo-r11.jpg",l:"topo",z:0,b:[[27.527758,32.519531],[29.840644,35.15625]]},
+ {f:"sat-r11.jpg",l:"sat",z:0,b:[[27.527758,32.519531],[29.840644,35.15625]]},
+ {f:"topo-c13.jpg",l:"topo",z:11,b:[[28.497661,33.793945],[28.998532,34.541016]]},
+ {f:"sat-c13.jpg",l:"sat",z:11,b:[[28.497661,33.793945],[28.998532,34.541016]]},
+ {f:"topo-s13.jpg",l:"topo",z:11,b:[[27.683528,34.145508],[28.07198,34.453125]]},
+ {f:"sat-s13.jpg",l:"sat",z:11,b:[[27.683528,34.145508],[28.07198,34.453125]]},
+ {f:"topo-d14.jpg",l:"topo",z:13,b:[[28.671311,34.189453],[28.960089,34.519043]]},
+ {f:"topo-k14.jpg",l:"topo",z:13,b:[[28.516969,33.859863],[28.72913,34.013672]]}
+];
+const ETAPES=[
+ {n:1,lat:27.97948,lon:34.39457,name:"Aéroport de Sharm",when:"dim. 27/12, 4 h",text:"Visa et change au même guichet, puis minibus de Moussa (7 pers.). Trois amis arrivent plus tard.",lz:10},
+ {n:2,lat:28.6498,lon:33.89724,name:"Écolodge Al Karm",when:"27 → 28/12",text:"Nuit en pension complète. Le 28/12 : rando jusqu'au col du vent (Naqb El Hawa) avec un guide local.",lz:9},
+ {n:3,lat:28.56391,lon:33.95829,name:"Fox Desert Camp",when:"lun. 28/12",text:"Nuit à Sainte-Catherine, tout le groupe réuni.",lz:11},
+ {n:4,lat:28.5388,lon:33.97518,name:"Mont Moïse (2 285 m)",when:"mar. 29/12, le matin",text:"Montée avec un guide, 3 à 5 h aller-retour. Moussa à 14 h 30 pour Wadi Saal.",lz:12},
+ {n:5,lat:28.75451,lon:34.25104,name:"Wadi Saal",when:"mar. 29/12, 15 h",text:"Départ de la rando chamelière avec Djoma (point exact à voir avec lui).",lz:9},
+ {n:6,lat:28.89629,lon:34.42161,name:"Ain Hudera",when:"dim. 3/1, le matin",text:"Fin de la rando à l'oasis ; Moussa ramène le groupe à Sharm.",lz:9},
+ {n:7,lat:27.95211,lon:34.38465,name:"Shark's Bay Umbi",when:"du 3/1 au départ",text:"Mer Rouge. Départs le 4/1, le 5/1 ou le 6/1 ; bus vers l'aéroport compris.",lz:11}
+];
+const RANDO=[
+ {lat:28.82725,lon:34.28049,name:"Canyon d'Arada",text:"Canyon double, sur la zone de la rando.",lz:11},
+ {lat:28.8555,lon:34.37327,name:"Nawamis",text:"Tombes circulaires préhistoriques.",lz:10},
+ {lat:28.77236,lon:34.39729,name:"Djebel Barqa",text:"Journée de pause prévue autour du djebel.",lz:10},
+ {lat:28.76927,lon:34.41799,name:"Plaine de Barqa",text:"L'an dernier, le Nouvel An s'est passé sur la plaine du Barka.",lz:12},
+ {lat:28.88668,lon:34.42627,name:"White Canyon",text:"Canyon blanc qui débouche près d'Ain Hudera.",lz:12},
+ {lat:28.92015,lon:34.47321,name:"Djebel Mileihis",text:"Sommet au nord-est d'Ain Hudera.",lz:12}
+];
+const DECOUVRIR=[
+ {lat:28.55597,lon:33.97564,name:"Monastère Sainte-Catherine",text:"Monastère du VIe siècle au pied du Mont Moïse ; horaires courts, fermé le dimanche.",lz:13},
+ {lat:28.50943,lon:33.95535,name:"Gebel Katherina (2 629 m)",text:"Plus haut sommet d'Égypte.",lz:11},
+ {lat:28.71416,lon:33.61944,name:"Oasis de Feiran",text:"Longue palmeraie dans le plus grand wadi du Sinaï.",lz:10},
+ {lat:29.03667,lon:33.45939,name:"Serabit el-Khadim",text:"Temple d'Hathor et anciennes mines de turquoise.",lz:9},
+ {lat:28.49636,lon:34.51456,name:"Dahab",text:"Village de plongée sur le golfe d'Aqaba.",lz:9},
+ {lat:28.5723,lon:34.53735,name:"Blue Hole",text:"Site de plongée célèbre au nord de Dahab.",lz:11},
+ {lat:28.61623,lon:34.56071,name:"Ras Abu Galum",text:"Réserve côtière, accessible à pied ou à chameau depuis le Blue Hole.",lz:11},
+ {lat:29.035,lon:34.66166,name:"Nuweiba",text:"Port et plages sur le golfe d'Aqaba.",lz:9},
+ {lat:29.14889,lon:34.59289,name:"Coloured Canyon",text:"Canyon aux roches colorées, au nord-ouest de Nuweiba.",lz:10},
+ {lat:28.0897,lon:34.4288,name:"Nabq",text:"Réserve naturelle et mangroves au nord de Sharm.",lz:10},
+ {lat:27.91325,lon:34.32666,name:"Naama Bay",text:"La baie animée de Sharm.",lz:11},
+ {lat:27.74959,lon:34.23587,name:"Ras Mohammed",text:"Parc national à la pointe sud du Sinaï, récifs coralliens.",lz:9}
+];
+const P=k=>{const e=ETAPES.find(x=>x.n===k);return [e.lat,e.lon]};
+const LINES=[[P(1),P(2),P(3),P(5)],[P(6),P(7)]];
+const VIEWS={
+ sinai:{t:"Le Sinaï Sud",b:[[27.65,32.9],[29.5,34.95]]},
+ desert:{t:"Le désert de la rando",b:[[28.70,34.20],[28.96,34.50]]},
+ cath:{t:"Sainte-Catherine et Tarfa",b:[[28.52,33.86],[28.71,34.00]]},
+ sharm:{t:"Sharm et Ras Mohammed",b:[[27.70,34.15],[28.05,34.45]]}
+};
+const $=id=>document.getElementById(id);
+const fr=(v,d=4)=>v.toFixed(d).replace(".",",");
+let curTitle=VIEWS.sinai.t;
+
+const map=L.map("map",{zoomSnap:0.25,minZoom:7.5,maxZoom:16,attributionControl:false,maxBounds:[[26.9,31.8],[30.4,35.9]],maxBoundsViscosity:0.7});
+map.createPane("base").style.zIndex=200;
+L.control.scale({imperial:false,position:"bottomleft"}).addTo(map);
+map.fitBounds(VIEWS.sinai.b);
+
+let base="topo";
+const ov={};
+function refresh(){
+ const z=map.getZoom(),vb=map.getBounds().pad(0.3);
+ for(const m of M){
+  const want=m.l===base&&z>=m.z&&vb.intersects(L.latLngBounds(m.b));
+  let o=ov[m.f];
+  if(want&&!o)o=ov[m.f]=L.imageOverlay(m.f,m.b,{pane:"base",zIndex:m.z+1});
+  if(want&&!map.hasLayer(o))o.addTo(map);
+  if(!want&&o&&map.hasLayer(o))map.removeLayer(o);
+ }
+}
+function zc(){const z=map.getZoom(),c=map.getContainer();[9,10,11,12,13].forEach(t=>c.classList.toggle("lt"+t,z<t))}
+map.on("moveend zoomend",refresh);map.on("zoomend",zc);
+refresh();zc();
+
+const pop=(p,col)=>`<strong>${p.name}</strong>${p.when?`<br><span class="when">${p.when}</span>`:""}<p>${p.text}</p><span class="ll">${fr(p.lat)}° N, ${fr(p.lon)}° E</span>`;
+const gE=L.layerGroup().addTo(map),gR=L.layerGroup().addTo(map),gD=L.layerGroup().addTo(map),gT=L.layerGroup().addTo(map);
+LINES.forEach(l=>L.polyline(l,{color:"#d6127e",weight:2.5,dashArray:"6 6",interactive:false}).addTo(gT));
+const dot=(p,fill,g)=>L.circleMarker([p.lat,p.lon],{radius:6,color:"#fff",weight:2,fillColor:fill,fillOpacity:1}).bindPopup(pop(p)).bindTooltip(p.name,{permanent:true,direction:"right",offset:[8,0],className:"lbl lz"+p.lz}).addTo(g);
+DECOUVRIR.forEach(p=>dot(p,"#13242e",gD));
+RANDO.forEach(p=>dot(p,"#a8551b",gR));
+const mk={};
+ETAPES.forEach(e=>{mk[e.n]=L.marker([e.lat,e.lon],{title:e.name,icon:L.divIcon({className:"pin",html:String(e.n),iconSize:[26,26]})}).bindPopup(pop(e)).bindTooltip(e.name,{permanent:true,direction:"right",offset:[14,0],className:"lbl lz"+e.lz}).addTo(gE)});
+
+$("steps").innerHTML=ETAPES.map(e=>`<li><button data-n="${e.n}"><b>${e.n}</b><span>${e.name}<small>${e.when}</small></span></button></li>`).join("");
+$("steps").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const e=ETAPES.find(x=>x.n==b.dataset.n);showMap&&showMap();map.flyTo([e.lat,e.lon],13,{duration:.8});setTimeout(()=>mk[e.n].openPopup(),850)});
+
+document.querySelectorAll("input[name=fond]").forEach(r=>r.addEventListener("change",()=>{if(r.checked){base=r.value;refresh()}}));
+const LAY={"lay-etapes":gE,"lay-rando":gR,"lay-transferts":gT,"lay-decouvrir":gD};
+Object.keys(LAY).forEach(id=>$(id).addEventListener("change",()=>{$(id).checked?LAY[id].addTo(map):map.removeLayer(LAY[id])}));
+const on=id=>$(id).checked;
+document.querySelectorAll("[data-v]").forEach(b=>b.addEventListener("click",()=>{const v=VIEWS[b.dataset.v];curTitle=v.t;showMap&&showMap();map.flyToBounds(v.b,{duration:.8})}));
+
+map.on("click",e=>{
+ const la=e.latlng.lat,lo=e.latlng.lng,txt=`${la.toFixed(5)}, ${lo.toFixed(5)}`;
+ $("coord").innerHTML=`<code>${fr(la,5)}° N, ${fr(lo,5)}° E</code><button class="btn" id="copy">Copier</button>`;
+ $("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(txt);$("copy").textContent="Copié"}catch{$("copy").textContent="Copie impossible"}});
+});
+
+/* ---------- export ---------- */
+const imgCache={};
+const load=f=>imgCache[f]||(imgCache[f]=new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=f}));
+function niceLen(m){const p=10**Math.floor(Math.log10(m));for(const s of [5,2,1])if(s*p<=m)return s*p;return p}
+
+async function render(){
+ try{await document.fonts.ready}catch{}
+ const s=map.getSize(),k=Math.min(4,2600/Math.max(s.x,s.y));
+ const W=Math.round(s.x*k),H=Math.round(s.y*k);
+ const cv=document.createElement("canvas");cv.width=W;cv.height=H;
+ const g=cv.getContext("2d");
+ g.fillStyle=base==="sat"?"#0b2733":"#bfe3ee";g.fillRect(0,0,W,H);
+ const z=map.getZoom(),vb=map.getBounds();
+ const list=M.filter(m=>m.l===base&&z>=m.z&&vb.intersects(L.latLngBounds(m.b))).sort((a,b)=>a.z-b.z);
+ for(const m of list){
+  const im=await load(m.f);
+  const a=map.latLngToContainerPoint([m.b[1][0],m.b[0][1]]),c=map.latLngToContainerPoint([m.b[0][0],m.b[1][1]]);
+  g.drawImage(im,a.x*k,a.y*k,(c.x-a.x)*k,(c.y-a.y)*k);
+ }
+ const pt=ll=>{const p=map.latLngToContainerPoint(ll);return [p.x*k,p.y*k]};
+ const lbl=(x,y,t,col,sz=13)=>{g.font=`700 ${sz*k}px Overpass, sans-serif`;g.textBaseline="middle";g.lineJoin="round";g.lineWidth=3.5*k;g.strokeStyle="rgba(255,255,255,.95)";g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)};
+ const circ=(x,y,r,fill)=>{g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=fill;g.fill();g.lineWidth=2*k;g.strokeStyle="#fff";g.stroke()};
+ if(on("lay-transferts")){g.save();g.strokeStyle="#d6127e";g.lineWidth=2.5*k;g.setLineDash([6*k,6*k]);for(const l of LINES){g.beginPath();l.forEach((ll,i)=>{const [x,y]=pt(ll);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}g.restore()}
+ const pts=(arr,col)=>arr.forEach(p=>{if(!vb.contains([p.lat,p.lon]))return;const [x,y]=pt([p.lat,p.lon]);circ(x,y,6*k,col);if(z>=p.lz)lbl(x+10*k,y,p.name,"#13242e")});
+ if(on("lay-decouvrir"))pts(DECOUVRIR,"#13242e");
+ if(on("lay-rando"))pts(RANDO,"#a8551b");
+ if(on("lay-etapes"))ETAPES.forEach(e=>{if(!vb.contains([e.lat,e.lon]))return;const [x,y]=pt([e.lat,e.lon]);circ(x,y,12*k,"#d6127e");g.fillStyle="#fff";g.font=`800 ${12*k}px Overpass, sans-serif`;g.textAlign="center";g.textBaseline="middle";g.fillText(String(e.n),x,y+0.5*k);g.textAlign="left";if(z>=e.lz)lbl(x+16*k,y,e.name,"#13242e")});
+ // scale bar
+ const y0=s.y/2,mpp=map.distance(map.containerPointToLatLng([0,y0]),map.containerPointToLatLng([100,y0]))/100;
+ const len=niceLen(mpp*s.x/5),px=len/mpp*k,bx=14*k,by=H-16*k;
+ g.fillStyle="rgba(255,255,255,.88)";g.fillRect(bx-8*k,by-24*k,px+90*k,34*k);
+ g.fillStyle="#13242e";g.fillRect(bx,by,px,4*k);
+ lbl(bx,by-11*k,"0",  "#13242e",11);lbl(bx+px-8*k,by-11*k,len>=1000?`${len/1000} km`:`${len} m`,"#13242e",11);
+ // north
+ const nx=W-28*k,ny=30*k;g.fillStyle="rgba(255,255,255,.88)";g.beginPath();g.arc(nx,ny,16*k,0,7);g.fill();
+ g.fillStyle="#13242e";g.beginPath();g.moveTo(nx,ny-12*k);g.lineTo(nx-7*k,ny+9*k);g.lineTo(nx,ny+4*k);g.lineTo(nx+7*k,ny+9*k);g.closePath();g.fill();
+ return {cv,W,H,center:map.getCenter(),mpp};
+}
+
+const today=()=>{const d=new Date();return `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()}`};
+function makePdf(pages){
+ const {jsPDF}=window.jspdf;
+ const doc=new jsPDF({orientation:$("exp-orient").value,unit:"mm",format:"a4"});
+ const pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight();
+ const leg=[on("lay-etapes")&&"rose numéroté : étapes du voyage",on("lay-rando")&&"marron : rando",on("lay-decouvrir")&&"bleu nuit : à découvrir",on("lay-transferts")&&"tirets : transferts à vol d'oiseau"].filter(Boolean).join(" - ");
+ pages.forEach((p,i)=>{
+  if(i)doc.addPage();
+  doc.setTextColor(19,36,46);doc.setFont("helvetica","bold");doc.setFontSize(16);doc.text(p.title,12,14);
+  doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(86,103,112);
+  doc.text(`Centre de la vue : ${fr(p.center.lat,4)} N, ${fr(p.center.lng,4)} E - fond ${base==="sat"?"satellite":"relief et sentiers"} - exporté le ${today()}`,12,19.5);
+  const mw=pw-24,mh=ph-24-16,r=Math.min(mw/p.W,mh/p.H),w=p.W*r,h=p.H*r;
+  doc.addImage(p.cv.toDataURL("image/jpeg",0.9),"JPEG",12+(mw-w)/2,23,w,h);
+  doc.setFontSize(7.5);doc.setTextColor(86,103,112);
+  if(leg)doc.text("Légende : "+leg,12,ph-10);
+  doc.setFontSize(6.5);
+  doc.text("Fonds : OpenTopoMap (CC-BY-SA), données OpenStreetMap et SRTM ; satellite : Sentinel-2 cloudless 2023 par EOX (Copernicus, CC BY-NC-SA 4.0).",12,ph-6);
+ });
+ return doc.output("blob");
+}
+const safe=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 _.-]+/g," ").replace(/\s+/g," ").trim()||"Carte Sinai";
+let dl=null;
+const st=t=>{$("exp-status").textContent=t};
+const errMsg=e=>({declined:"Export annulé.",rate_limited:"Une fenêtre d'enregistrement est déjà ouverte : réessaie dans un instant.",too_large:"Fichier trop lourd : exporte une seule vue.",host_unavailable:"Cette app ne peut pas enregistrer de fichier : ouvre la carte dans un navigateur."}[e&&e.code]||"Export impossible ici.");
+async function save(pages,name){
+ const blob=makePdf(pages);
+ try{const r=await dl.save({filename:name,data:blob});st(r.status==="delivered"?"PDF transmis.":"PDF enregistré.")}catch(e){st(errMsg(e))}
+}
+const busy=b=>{$("exp-one").disabled=b;$("exp-all").disabled=b};
+$("exp-one").addEventListener("click",async()=>{
+ if(!dl)return;busy(true);st("Préparation du PDF…");
+ try{const title=$("exp-title").value.trim()||curTitle;const r=await render();await save([{...r,title}],safe(title)+".pdf")}catch(e){st("Export impossible ici.")}
+ busy(false);
+});
+$("exp-all").addEventListener("click",async()=>{
+ if(!dl)return;busy(true);
+ const c=map.getCenter(),z=map.getZoom(),pages=[];
+ try{
+  for(const [k,v] of Object.entries(VIEWS)){
+   st(`Préparation : ${v.t}…`);
+   map.fitBounds(v.b,{animate:false});refresh();
+   await new Promise(r=>setTimeout(r,120));
+   pages.push({...(await render()),title:v.t});
+  }
+  map.setView(c,z,{animate:false});
+  await save(pages,"Carte Sinai Sud - 4 vues.pdf");
+ }catch(e){map.setView(c,z,{animate:false});st("Export impossible ici.")}
+ busy(false);
+});
+dl={save:async({filename,data})=>{const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);return {status:"saved"}}};
+busy(false);st("");
+
+/* ---------- GPS ---------- */
+const showMap=()=>{if(innerWidth<=820)map.getContainer().scrollIntoView({behavior:"smooth",block:"start"})};
+const GpsCtl=L.Control.extend({options:{position:"topleft"},onAdd(){const b=L.DomUtil.create("button","gpsbtn");b.type="button";b.title="Me localiser";b.setAttribute("aria-label","Me localiser");b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2"/></svg>';L.DomEvent.disableClickPropagation(b);L.DomEvent.on(b,"click",()=>$("gps").click());return b}});
+new GpsCtl().addTo(map);
+let watch=null,me=null,acc=null,first=true;
+const gs=t=>{$("gps-status").textContent=t};
+$("gps").addEventListener("click",()=>{
+ if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null;me&&map.removeLayer(me);acc&&map.removeLayer(acc);me=acc=null;$("gps").textContent="Me localiser (GPS)";gs("");return}
+ if(!("geolocation" in navigator)){gs("Pas de GPS disponible sur cet appareil.");return}
+ first=true;showMap();gs("Recherche de la position… (le GPS marche sans réseau)");$("gps").textContent="Arrêter la localisation";
+ watch=navigator.geolocation.watchPosition(p=>{
+  const ll=[p.coords.latitude,p.coords.longitude],r=p.coords.accuracy;
+  if(!me){acc=L.circle(ll,{radius:r,color:"#1a73e8",weight:1,fillOpacity:.12,interactive:false}).addTo(map);me=L.circleMarker(ll,{radius:8,color:"#fff",weight:3,fillColor:"#1a73e8",fillOpacity:1}).addTo(map)}
+  else{me.setLatLng(ll);acc.setLatLng(ll).setRadius(r)}
+  if(first){map.setView(ll,Math.max(map.getZoom(),12));first=false}
+  gs(`${fr(ll[0],5)}° N, ${fr(ll[1],5)}° E · précision ± ${Math.round(r)} m`);
+ },e=>{gs(e.code===1?"Localisation refusée : autorise-la dans les réglages du téléphone.":"Position introuvable pour l'instant ; réessaie à découvert.")},{enableHighAccuracy:true,maximumAge:5000,timeout:30000});
+});
+
+/* ---------- hors ligne ---------- */
+const off=t=>{$("offline").textContent=t};
+const N_ASSETS=21;
+if("serviceWorker" in navigator){
+ navigator.serviceWorker.register("sw.js").catch(()=>off("Mode hors ligne indisponible dans ce navigateur."));
+ const check=async()=>{try{const c=await caches.open("sinai-v1");const n=(await c.keys()).length;if(n>=N_ASSETS){off("Carte enregistrée : elle marche sans réseau.");return}off("Enregistrement de la carte pour le hors ligne (≈ 22 Mo, de préférence en wifi)…")}catch{off("Mode hors ligne indisponible dans ce navigateur.");return}setTimeout(check,2000)};
+ check();
+}else off("Mode hors ligne indisponible dans ce navigateur.");
+}
+</script>
+</body>
+</html>

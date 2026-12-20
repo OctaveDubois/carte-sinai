@@ -1,0 +1,17 @@
+Carte du Sinaï Sud - version installable et hors ligne
+
+1. Mettre ces fichiers en ligne (une seule fois), par exemple avec GitHub Pages :
+   - Créer un dépôt public sur github.com (ex. carte-sinai).
+   - "Add file" > "Upload files" : glisser TOUT le contenu de ce dossier (tous les fichiers), puis "Commit changes".
+   - Settings > Pages > Source : "Deploy from a branch", branche main, dossier / (root) > Save.
+   - Après 1 à 2 minutes, l'adresse est https://<ton-compte>.github.io/carte-sinai/
+
+2. Sur chaque téléphone (en wifi, avant le départ) :
+   - iPhone : ouvrir l'adresse dans Safari > bouton Partager > "Sur l'écran d'accueil".
+   - Android : ouvrir l'adresse dans Chrome > menu ⋮ > "Installer l'application" (ou "Ajouter à l'écran d'accueil").
+   - Ouvrir l'appli une fois et attendre le message "Carte enregistrée : elle marche sans réseau" (environ 22 Mo).
+
+3. Sur place : l'appli s'ouvre sans réseau. Le bouton GPS montre ta position (le GPS marche sans réseau).
+
+Attention : l'adresse est publique (toute personne qui l'a peut ouvrir la carte).
+Fonds : OpenTopoMap (CC-BY-SA), données OpenStreetMap et SRTM ; satellite : Sentinel-2 cloudless 2023 par EOX (CC BY-NC-SA 4.0).
