@@ -2,176 +2,382 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Carte du Sinaï Sud</title>
+<meta name="description" content="Carte hors ligne du voyage dans le Sinaï Sud : étapes, rando dans le désert, guidage, traces et altitude.">
 <meta name="theme-color" content="#13242e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sinaï">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="overpass-local.css">
 <link rel="stylesheet" href="leaflet.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e6eef1);--mute:light-dark(#566770,#9fb3bb);--rule:light-dark(#dcdccf,#24384280);--sea:#bfe3ee;--brown:#a8551b;--mag:#d6127e;--panel:light-dark(#ffffff,#122631)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip;display:grid;grid-template-rows:auto minmax(0,1fr)}
-h1,h2{font-weight:800;line-height:1.05;margin:0}
+:root{color-scheme:light;--ink:#13242e;--mute:#5b6b73;--bg:#f6f6ef;--card:#fff;--rule:#e4e4da;--mag:#d6127e;--magbg:#fbe3ef;--brown:#a8551b;--blue:#1a73e8;--green:#1d8a4e;--amber:#b86e00;--red:#e5322d;--tabs:64px;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sheet:0px;--shadow:0 1px 3px rgba(19,36,46,.2),0 6px 20px rgba(19,36,46,.14)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Overpass,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
 :focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+[hidden]{display:none!important}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+svg.i{width:24px;height:24px;flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<style>
-header{padding:14px max(16px,2.2vw) 12px;border-bottom:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
-header h1{font-size:clamp(26px,3.2vw,38px)}
-header p{margin:0;color:var(--mute);font-size:15px}
-</style>
-<header>
-<h1>Carte du Sinaï Sud</h1>
-<p>Notre voyage du 27/12 au 6/1 : étapes, rando avec Djoma et lieux à découvrir.</p>
-</header>
 
-<style>
-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
-.mapwrap{position:relative;min-height:0}#map{background:var(--sea);height:100%}
-#hud{position:absolute;left:10px;right:10px;bottom:28px;z-index:1000;display:grid;gap:6px;pointer-events:none}
-#hud[hidden],#hud>div[hidden]{display:none!important}
-#hud>div{pointer-events:auto;background:rgba(255,255,255,.96);color:#13242e;border-radius:12px;padding:8px 12px;box-shadow:0 2px 10px #0004;display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.3}
-#hud b{display:block;font-size:15px}#hud small{display:block;color:#566770;font-size:12px}
-.arrow{width:40px;height:40px;flex:none;transition:transform .3s}
-.recdot{width:12px;height:12px;border-radius:50%;background:#e8341c;flex:none}.paused .recdot{background:#999}
-.trk{border:1px solid var(--rule);border-radius:8px;padding:8px 10px;margin-top:8px;font-size:14px}
-.trk .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.trk .acts .btn{min-height:36px;padding:4px 10px}
-.row3 .btn{text-align:center}
-#gps-status{white-space:pre-line}
-.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
-#prof svg{display:block;width:100%;height:150px}
-.leaflet-popup-content .go{margin-top:6px;border:0;background:#d6127e;color:#fff;border-radius:6px;padding:6px 10px;font:700 13px Overpass,sans-serif;cursor:pointer}
-aside{background:var(--panel);border-left:1px solid var(--rule);overflow:auto;padding:16px 18px 24px}
-aside section{padding:14px 0;border-bottom:1px solid var(--rule)}
-aside section:first-child{padding-top:0}
-aside h2{font-size:16px;margin-bottom:10px}
-.opt{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer;font-size:15px}
-.opt input{width:20px;height:20px;accent-color:var(--mag);margin:0}
+#map{position:fixed;inset:0;background:#bfe3ee}
+.leaflet-bottom.leaflet-left{bottom:calc(var(--tabs) + var(--sb) + var(--sheet) + 6px);transition:bottom .25s}
+.leaflet-control-scale-line{border-color:#13242e;color:#13242e;background:rgba(255,255,255,.8);font:700 11px Overpass,sans-serif}
+
+/* haut de l'écran */
+#top{position:fixed;z-index:1000;top:0;left:0;right:0;padding:calc(var(--st) + 10px) 12px 0;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#top>*{pointer-events:auto}
+.toprow{display:flex;align-items:flex-start;gap:8px;pointer-events:none}
+.toprow>*{pointer-events:auto}
+.toprow .sp{flex:1;pointer-events:none}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:5px 14px 5px 6px;border-radius:999px;border:0;background:var(--card);box-shadow:var(--shadow);font-weight:800;font-size:14px;color:var(--ink);white-space:nowrap}
+.pill .ic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none;font-size:14px;background:var(--mute)}
+.pill.ok .ic{background:var(--green)}.pill.dl .ic{background:var(--blue)}.pill.todo{background:var(--mag);color:#fff}.pill.todo .ic{background:#fff;color:var(--mag)}.pill.err .ic{background:var(--amber)}
+.pill.dl .ic{animation:pulse 1.4s ease-in-out infinite}
+#hud-gps{padding-right:4px;align-self:flex-start}
+#hud-gps .ic{background:var(--blue)}
+#hud-gps .mut{color:var(--mute);font-weight:700}
+#hud-gps .x{width:32px;height:32px}
+.fab{width:48px;height:48px;border-radius:50%;border:0;background:var(--card);color:var(--ink);box-shadow:var(--shadow);display:grid;place-items:center;padding:0;flex:none}
+.fab.sm{width:44px;height:44px}
+.fab[aria-expanded=true]{background:var(--ink);color:#fff}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);width:100%;max-width:560px;align-self:center}
+#hud-nav{display:grid;grid-template-columns:52px minmax(0,1fr) 40px;gap:10px;align-items:center;padding:10px 6px 10px 12px;background:var(--ink);color:#fff;cursor:pointer}
+#n-arrow{width:52px;height:52px;display:grid;place-items:center}
+#n-arrow svg{width:46px;height:46px;transition:transform .25s ease-out}
+#n-d{font-size:26px;font-weight:800;line-height:1}
+#n-t{font-size:15px;font-weight:800;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#n-s{font-size:13px;opacity:.85}
+#n-h{font-size:12px;opacity:.6}
+.x{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:inherit;display:grid;place-items:center;padding:0}
+.x svg{width:20px;height:20px}
+#hud-rec{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;cursor:pointer}
+.recdot{width:12px;height:12px;border-radius:50%;background:var(--red);flex:none;animation:blink 1.6s infinite}
+#hud-rec.paused .recdot{animation:none;background:#9aa4a6}
+#hud-rec .stats{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;font-size:14px;line-height:1.25}
+#hud-rec .stats b{font-size:16px}
+#r-lbl{flex-basis:100%;font-size:12px;font-weight:800;color:var(--red);text-transform:uppercase;letter-spacing:.05em}
+#hud-rec.paused #r-lbl{color:var(--mute)}
+.ibtn{min-width:44px;height:44px;border-radius:12px;border:0;background:#efefe8;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;font-weight:800;font-size:14px;flex:none}
+.ibtn svg{width:20px;height:20px}
+.ibtn.stop{background:var(--ink);color:#fff}
+@keyframes blink{50%{opacity:.25}}
+@keyframes pulse{50%{opacity:.45}}
+
+/* boutons flottants */
+#fabs{position:fixed;z-index:1000;right:12px;bottom:calc(var(--tabs) + var(--sb) + var(--sheet) + 26px);display:flex;flex-direction:column;gap:12px;transition:bottom .25s,opacity .2s}
+body[data-sheet=full] #fabs,body[data-sheet=full] #credit{opacity:0;pointer-events:none}
+#fab-rec{color:var(--red)}
+#fab-gps.on{color:var(--blue)}
+#fab-gps.follow{background:var(--blue);color:#fff}
+#fab-gps.wait svg{animation:pulse 1s infinite}
+.zoom{display:none}
+@media (pointer:fine){.zoom{display:grid}}
+#credit{position:fixed;z-index:999;right:6px;bottom:calc(var(--tabs) + var(--sb) + var(--sheet) + 4px);border:0;background:rgba(255,255,255,.75);border-radius:4px;padding:1px 5px;font-size:10px;color:#3b4a52;transition:bottom .25s}
+
+/* calques */
+#layers{position:fixed;z-index:1003;top:calc(var(--st) + 62px);right:12px;width:min(330px,calc(100vw - 24px));padding:14px 16px 8px}
+#layers h2{font-size:15px;margin:0 0 10px}
+.bases{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.base{border:0;background:none;padding:0;text-align:center;font-size:13px;font-weight:800;color:var(--ink)}
+.base span{display:block;aspect-ratio:16/10;border-radius:12px;border:3px solid transparent;background:#ddd center/cover;margin-bottom:4px;box-shadow:inset 0 0 0 1px #0002}
+.base[aria-pressed=true]{color:var(--mag)}
+.base[aria-pressed=true] span{border-color:var(--mag)}
+.opt{display:flex;align-items:center;gap:12px;min-height:48px;font-size:15px;cursor:pointer;border-top:1px solid var(--rule)}
+.opt .lbl{flex:1}
 .sw{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px #0003}
-.views{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.btn{min-height:44px;border:1px solid var(--rule);background:var(--bg);border-radius:8px;padding:8px 10px;cursor:pointer;text-align:left;font-size:14px;line-height:1.2}
-.btn:hover{border-color:var(--mag)}
-.btn.main{background:var(--mag);border-color:var(--mag);color:#fff;font-weight:700;text-align:center}
+input.swi{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:14px;background:#cdd2ce;position:relative;flex:none;margin:0;cursor:pointer;transition:background .2s}
+input.swi::before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+input.swi:checked{background:var(--mag)}
+input.swi:checked::before{transform:translateX(18px)}
+
+/* onglets et panneau */
+#tabs{position:fixed;z-index:1002;left:0;right:0;bottom:0;height:calc(var(--tabs) + var(--sb));padding-bottom:var(--sb);background:var(--card);border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:800;color:var(--mute);position:relative;padding:0}
+#tabs .ti{width:60px;height:32px;border-radius:16px;display:grid;place-items:center;transition:background .2s}
+#tabs button[aria-selected=true]{color:var(--mag)}
+#tabs button[aria-selected=true] .ti{background:var(--magbg)}
+.badge{position:absolute;top:6px;left:calc(50% + 12px);width:10px;height:10px;border-radius:50%;background:var(--mag);border:2px solid #fff}
+#sheet{position:fixed;z-index:1001;left:0;right:0;bottom:calc(var(--tabs) + var(--sb));height:var(--sheet);background:var(--card);border-radius:20px 20px 0 0;box-shadow:0 -4px 22px rgba(19,36,46,.16);display:flex;flex-direction:column;overflow:hidden;transition:height .28s cubic-bezier(.2,.8,.2,1)}
+#sheet.drag{transition:none}
+body[data-sheet=closed] #sheet{box-shadow:none}
+#grab{flex:none;height:28px;display:grid;place-items:center;touch-action:none;cursor:grab;border:0;background:none;width:100%;padding:0}
+#grab span{width:42px;height:5px;border-radius:3px;background:#cdd2ce}
+#panes{flex:1;overflow:auto;overscroll-behavior:contain;padding:0 16px calc(24px + var(--sb))}
+.pane>h2{font-size:22px;font-weight:800;line-height:1.15;margin:0 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);margin:22px 0 4px;font-weight:800}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--rule);background:var(--bg);font-size:14px;font-weight:800}
+.list{list-style:none;margin:0;padding:0}
+.list button{width:100%;display:grid;grid-template-columns:30px minmax(0,1fr) 14px;gap:12px;align-items:center;min-height:58px;padding:8px 0;border:0;border-bottom:1px solid var(--rule);background:none;text-align:left}
+.num{width:28px;height:28px;border-radius:50%;background:var(--mag);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+.list .sw{justify-self:center}
+.nm{font-weight:800;font-size:15px;line-height:1.25;display:block}
+.list small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.chev{color:#b5bcb8;width:14px;height:14px}
+details summary{cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary h3{display:inline}
+details summary::after{content:" +";color:var(--mute);font-weight:800}
+details[open] summary::after{content:" –"}
+.btn{min-height:48px;border-radius:12px;border:1px solid var(--rule);background:var(--bg);padding:10px 14px;font-weight:800;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;color:var(--ink);text-decoration:none}
+.btn svg{width:20px;height:20px}
+.btn.main{background:var(--mag);border-color:var(--mag);color:#fff}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.rec{background:var(--red);border-color:var(--red);color:#fff}
+.btn.block{width:100%}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px;border-radius:10px}
+.btn.danger{border-color:var(--red);color:var(--red)}
 .btn:disabled{opacity:.5;cursor:default}
-ol.st{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-ol.st button{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;width:100%;border:0;background:none;text-align:left;padding:7px 4px;border-radius:6px;cursor:pointer}
-ol.st button:hover{background:var(--bg)}
-ol.st b{width:24px;height:24px;border-radius:50%;background:var(--mag);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}
-ol.st span{font-size:14px;line-height:1.3}
-ol.st small{display:block;color:var(--mute);font-size:13px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.stack{display:grid;gap:8px;margin-top:10px}
+.field{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px;font-weight:800}
+.in{width:100%;min-height:48px;font-size:16px;border:1px solid var(--rule);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0;line-height:1.4}
+.box{border:1px solid var(--rule);border-radius:16px;padding:14px;margin-top:14px}
+.box>h3:first-child{margin-top:0}
+.big{font-size:17px;font-weight:800;line-height:1.3;margin:0}
+.okline{color:var(--green);font-weight:800;margin:6px 0 0}
+.bar{height:8px;border-radius:4px;background:#e9ebe5;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+ol.how{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;font-size:15px}
+ol.how svg{width:18px;height:18px;vertical-align:-3px;color:var(--blue)}
+.empty{color:var(--mute);font-size:14px;margin:10px 0 0}
+.trk{border:1px solid var(--rule);border-radius:14px;padding:10px 12px;margin-top:10px}
+.trk-h{display:flex;gap:10px;align-items:flex-start}
+.trk-h>div{flex:1}
+.trk-h b{font-size:15px}
+.trk-h small{display:block;color:var(--mute);font-size:13px}
+.live{color:var(--red);font-weight:800;font-size:13px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.prof svg{display:block;width:100%;height:150px;margin-top:8px}
 .coord{font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.coord code{font:700 14px Overpass,monospace}
-label.f{display:block;font-size:13px;color:var(--mute);margin:8px 0 4px}
-.in{width:100%;min-height:44px;font-size:16px;border:1px solid var(--rule);border-radius:8px;padding:8px 10px;background:var(--bg)}
-.row{display:grid;gap:8px;margin-top:10px}
-.gpsbtn{width:34px;height:34px;display:grid;place-items:center;background:#fff;color:#13242e;border:2px solid rgba(0,0,0,.2);border-radius:4px;cursor:pointer;padding:0}
-.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.coord code{font:800 14px Overpass,monospace}
+#gps-status{white-space:pre-line}
 #exp-status{font-size:13px;color:var(--mute);margin:8px 0 0;min-height:1.2em}
-.attr{font-size:13px;color:var(--mute);padding-top:14px;line-height:1.4}
+.attr{font-size:12px;color:var(--mute);line-height:1.45;margin-top:18px}
 .attr a{color:inherit}
+
+/* carte : repères et fenêtres */
 .pin{background:var(--mag);color:#fff;border:2px solid #fff;border-radius:50%;display:grid!important;place-items:center;font:800 12px/1 Overpass,sans-serif;box-shadow:0 1px 4px #0006}
-.leaflet-tooltip.lbl{background:none;border:0;box-shadow:none;padding:0;color:#13242e;font:700 13px/1.1 Overpass,sans-serif;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff,0 0 1px #fff}
+.leaflet-tooltip.lbl{background:none;border:0;box-shadow:none;padding:0;color:#13242e;font:800 13px/1.1 Overpass,sans-serif;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff,0 0 1px #fff}
 .leaflet-tooltip.lbl::before{display:none}
 .lt9 .lz9,.lt10 .lz10,.lt11 .lz11,.lt12 .lz12,.lt13 .lz13{display:none}
-.leaflet-popup-content{font:14px/1.45 Overpass,sans-serif;color:#13242e;margin:12px 14px}
-.leaflet-popup-content strong{font-size:15px}
-.leaflet-popup-content .when{color:#d6127e;font-weight:700}
+.leaflet-popup-content-wrapper{border-radius:16px;box-shadow:var(--shadow)}
+.leaflet-popup-content{font:14px/1.45 Overpass,sans-serif;color:#13242e;margin:14px 16px}
+.leaflet-popup-content strong{font-size:16px;font-weight:800}
+.leaflet-popup-content .when{color:var(--mag);font-weight:800}
 .leaflet-popup-content p{margin:6px 0}
 .leaflet-popup-content .ll{color:#566770;font-size:13px}
-@media(max-width:820px){body{display:block;height:auto}main{display:block}.mapwrap{height:64vh}aside{border-left:0;border-top:1px solid var(--rule)}}
+.leaflet-container a.leaflet-popup-close-button{width:32px;height:32px;font:22px/30px Overpass,sans-serif}
+.pacts{display:flex;gap:8px;margin-top:10px}
+.go{flex:1;min-height:42px;border:0;border-radius:12px;background:var(--mag);color:#fff;font:800 14px Overpass,sans-serif}
+.go2{min-height:42px;border:1px solid var(--rule);border-radius:12px;background:#fff;font:800 14px Overpass,sans-serif;padding:0 12px;color:var(--ink)}
+.me{width:64px;height:64px;position:relative}
+.me .cone{position:absolute;inset:0;width:64px;height:64px;transition:transform .2s}
+.me i{position:absolute;left:23px;top:23px;width:18px;height:18px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 1px 5px #0007}
+.pin-ic i{display:block;width:26px;height:26px;margin:1px;border-radius:50% 50% 50% 0;background:var(--mag);transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 6px #0005}
+
+/* fenêtre d'accueil et messages */
+#welcome{position:fixed;inset:0;z-index:1100;background:rgba(19,36,46,.45);display:flex;align-items:flex-end;justify-content:center}
+.mcard{background:var(--card);width:100%;max-width:520px;max-height:calc(100dvh - var(--st) - 16px);overflow:auto;border-radius:22px 22px 0 0;padding:22px 20px calc(18px + var(--sb))}
+.mcard h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+.wsteps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px;counter-reset:w}
+.wsteps>li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;counter-increment:w}
+.wsteps>li::before{content:counter(w);width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800}
+.wsteps b.t{display:block;font-size:16px;margin-top:3px}
+#toast{position:fixed;z-index:1200;left:12px;right:12px;bottom:calc(var(--tabs) + var(--sb) + 12px);margin:0 auto;max-width:520px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);font-size:14px;font-weight:700}
+#toast span{flex:1}
+#toast button{border:0;background:none;color:#ffb3d9;font-weight:800;min-height:36px}
+
+/* grand écran : panneau à gauche, toujours ouvert */
+@media (min-width:900px){
+ :root{--tabs:0px;--sb:0px}
+ #tabs{top:12px;left:12px;right:auto;bottom:auto;width:380px;height:68px;padding:0;border:0;border-bottom:1px solid var(--rule);border-radius:18px 18px 0 0}
+ #sheet{top:80px;left:12px;right:auto;bottom:12px;width:380px;height:auto!important;border-radius:0 0 18px 18px;box-shadow:var(--shadow)}
+ #grab{display:none}
+ #panes{padding-top:16px}
+ #top{left:404px}
+ #fabs{bottom:30px}
+ #credit{bottom:6px}
+ .leaflet-bottom.leaflet-left{left:392px;bottom:4px}
+ #welcome{align-items:center}
+ .mcard{border-radius:22px}
+ #toast{left:404px;bottom:20px}
+}
 </style>
-<main>
-<div class="mapwrap"><div id="map" role="application" aria-label="Carte du Sinaï Sud"></div><div id="hud"><div id="hud-nav" hidden></div><div id="hud-rec" hidden></div></div></div>
-<aside>
-<section>
-<h2>Fond de carte</h2>
-<label class="opt"><input type="radio" name="fond" id="fond-topo" value="topo" checked> Relief et sentiers</label>
-<label class="opt"><input type="radio" name="fond" id="fond-sat" value="sat"> Satellite</label>
-</section>
-<section>
-<h2>Repères</h2>
-<label class="opt"><input type="checkbox" id="lay-etapes" checked><span class="sw" style="background:var(--mag)"></span> Étapes du voyage</label>
-<label class="opt"><input type="checkbox" id="lay-rando" checked><span class="sw" style="background:var(--brown)"></span> Rando dans le désert</label>
-<label class="opt"><input type="checkbox" id="lay-transferts" checked><span class="sw" style="background:none;border:0;box-shadow:none;border-top:3px dashed var(--mag);border-radius:0;height:0"></span> Transferts (à vol d'oiseau)</label>
-<label class="opt"><input type="checkbox" id="lay-decouvrir" checked><span class="sw" style="background:#13242e"></span> À découvrir dans le Sinaï</label>
-</section>
-<section>
-<h2>Aller à</h2>
-<div class="views">
-<button class="btn" data-v="sinai">Tout le Sinaï Sud</button>
-<button class="btn" data-v="desert">Désert de la rando</button>
-<button class="btn" data-v="cath">Sainte-Catherine et Tarfa</button>
-<button class="btn" data-v="sharm">Sharm et Ras Mohammed</button>
+</head>
+<body data-sheet="closed">
+<div id="map" role="application" aria-label="Carte du Sinaï Sud"></div>
+
+<div id="top">
+ <div class="toprow">
+  <button class="pill" id="net" type="button"><span class="ic">…</span>Vérification</button>
+  <span class="sp"></span>
+  <button class="fab sm" id="btn-layers" type="button" aria-label="Fond de carte et repères" aria-expanded="false" aria-controls="layers"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8.5l10 5.5 10-5.5z"/><path d="m2 13.5 10 5.5 10-5.5"/></svg></button>
+ </div>
+ <div class="pill" id="hud-gps" hidden><span class="ic"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="width:16px;height:16px" aria-hidden="true"><path d="M4 20 10 9l4 6 2-3 4 8z"/></svg></span><span id="g-alt">Position</span><span class="mut" id="g-acc"></span><button class="x" id="g-stop" type="button" aria-label="Arrêter le GPS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <div class="card" id="hud-nav" hidden role="status" aria-live="polite">
+  <div id="n-arrow"></div>
+  <div><div id="n-d"></div><div id="n-t"></div><div id="n-s"></div><div id="n-h"></div></div>
+  <button class="x" id="n-x" type="button" aria-label="Arrêter le guidage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+ </div>
+ <div class="card" id="hud-rec" hidden>
+  <span class="recdot"></span>
+  <div class="stats"><span id="r-lbl">Enregistrement</span><b id="r-d">0 m</b><span id="r-t">0 min</span><span id="r-up"></span></div>
+  <button class="ibtn" id="r-pause" type="button"></button>
+  <button class="ibtn stop" id="r-stop" type="button" aria-label="Terminer la trace"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+ </div>
 </div>
-</section>
-<section>
-<h2>Ma position</h2>
-<button class="btn main" id="gps" style="width:100%">Me localiser (GPS)</button>
-<label class="f" for="gps-freq">Fréquence du GPS</label>
-<select class="in" id="gps-freq"><option value="cont">En continu (le plus précis)</option><option value="30">Toutes les 30 s (économie de batterie)</option><option value="120">Toutes les 2 min (grosse économie)</option></select>
-<p id="gps-status" class="note"></p>
-</section>
-<section>
-<h2>Aller vers un point</h2>
-<label class="f" for="target">Cible</label>
-<select class="in" id="target"></select>
-<p id="nav-info" class="note">Choisis une cible, ou touche un repère sur la carte puis « Viser ce point ».</p>
-</section>
-<section>
-<h2>Mes traces</h2>
-<div class="row3">
-<button class="btn main" id="rec-start">Enregistrer</button>
-<button class="btn" id="rec-pause" disabled>Pause</button>
-<button class="btn" id="rec-stop" disabled>Terminer</button>
+
+<div class="card" id="layers" hidden>
+ <h2>Fond de carte</h2>
+ <div class="bases">
+  <button class="base" type="button" data-base="topo" aria-pressed="true"><span style="background-image:url(thumb-topo.jpg)"></span>Relief et sentiers</button>
+  <button class="base" type="button" data-base="sat" aria-pressed="false"><span style="background-image:url(thumb-sat.jpg)"></span>Satellite</button>
+ </div>
+ <h2>Repères</h2>
+ <label class="opt"><span class="sw" style="background:var(--mag)"></span><span class="lbl">Étapes du voyage</span><input type="checkbox" class="swi" id="lay-etapes" checked></label>
+ <label class="opt"><span class="sw" style="background:var(--brown)"></span><span class="lbl">Rando dans le désert</span><input type="checkbox" class="swi" id="lay-rando" checked></label>
+ <label class="opt"><span class="sw" style="background:none;border:0;box-shadow:none;border-top:3px dashed var(--mag);border-radius:0;height:0"></span><span class="lbl">Transferts (à vol d'oiseau)</span><input type="checkbox" class="swi" id="lay-transferts" checked></label>
+ <label class="opt"><span class="sw" style="background:#13242e"></span><span class="lbl">À découvrir dans le Sinaï</span><input type="checkbox" class="swi" id="lay-decouvrir" checked></label>
 </div>
-<label class="opt"><input type="checkbox" id="keep-awake" checked> Garder l'écran allumé pendant l'enregistrement</label>
-<p class="note">La trace s'enregistre tant que l'appli est ouverte à l'écran : un téléphone verrouillé met l'appli en pause.</p>
-<div id="tracks"></div>
-<label class="f" for="gpx-in">Importer un fichier GPX (trace d'une autre appli)</label>
-<input class="in" type="file" id="gpx-in" accept=".gpx,application/gpx+xml">
-<p id="trk-status" class="note"></p>
-</section>
-<section>
-<h2>Profil d'altitude</h2>
-<select class="in" id="prof-src"></select>
-<div id="prof"></div>
-<p id="prof-info" class="note"></p>
-</section>
-<section>
-<h2>Les étapes</h2>
-<ol class="st" id="steps"></ol>
-</section>
-<section>
-<h2>Lire un point</h2>
-<div class="coord" id="coord"><span>Touche la carte pour lire ses coordonnées et son altitude.</span></div>
-</section>
-<section>
-<h2>Exporter en PDF</h2>
-<label class="f" for="exp-title">Titre de la page</label>
-<input class="in" id="exp-title" placeholder="Titre automatique selon la vue">
-<label class="f" for="exp-orient">Format</label>
-<select class="in" id="exp-orient"><option value="landscape">A4 paysage</option><option value="portrait">A4 portrait</option></select>
-<div class="row">
-<button class="btn main" id="exp-one" disabled>Exporter la vue affichée</button>
-<button class="btn" id="exp-all" disabled>Exporter les 4 vues du voyage</button>
+
+<div id="fabs">
+ <button class="fab zoom" id="z-in" type="button" aria-label="Zoomer"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+ <button class="fab zoom" id="z-out" type="button" aria-label="Dézoomer"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+ <button class="fab" id="fab-rec" type="button" aria-label="Enregistrer ma trace"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="currentColor"/></svg></button>
+ <button class="fab" id="fab-gps" type="button" aria-label="Me localiser"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><path d="M12 1.5v3.5M12 19v3.5M1.5 12H5M19 12h3.5"/></svg></button>
 </div>
-<p id="exp-status">Préparation de l'export…</p>
+<button id="credit" type="button">© OpenStreetMap, OpenTopoMap, EOX</button>
+
+<section id="sheet" aria-label="Panneau">
+ <button id="grab" type="button" aria-label="Agrandir ou réduire le panneau"><span></span></button>
+ <div id="panes">
+  <div class="pane" id="pane-etapes">
+   <h2>Le voyage</h2>
+   <p class="sub">Du 27/12 au 6/1 : étapes, rando avec Djoma et lieux à découvrir.</p>
+   <div class="chips">
+    <button class="chip" type="button" data-v="desert">Désert de la rando</button>
+    <button class="chip" type="button" data-v="cath">Sainte-Catherine</button>
+    <button class="chip" type="button" data-v="sharm">Sharm et Ras Mohammed</button>
+    <button class="chip" type="button" data-v="sinai">Tout le Sinaï Sud</button>
+   </div>
+   <h3>Les étapes</h3>
+   <ol class="list" id="steps"></ol>
+   <h3>Rando dans le désert</h3>
+   <ul class="list" id="rando-list"></ul>
+   <details><summary><h3>À découvrir dans le Sinaï</h3></summary><ul class="list" id="dec-list"></ul></details>
+  </div>
+
+  <div class="pane" id="pane-aller" hidden>
+   <h2>Aller vers un point</h2>
+   <p class="sub">Distance, direction et flèche qui suit la boussole du téléphone, sans réseau.</p>
+   <label class="field" for="target">Destination</label>
+   <select class="in" id="target"></select>
+   <div id="aller-empty"><p class="note">Astuce : appui long sur la carte pour choisir n'importe quel point (un puits, un camp…), puis « Me guider jusqu'ici ».</p></div>
+   <div id="aller-on" hidden>
+    <div class="box">
+     <p class="big" id="a-name"></p>
+     <p class="note" id="a-sum"></p>
+     <div class="stack">
+      <button class="btn main block" id="a-gps" type="button">Activer ma position</button>
+      <div class="row2" style="margin-top:0"><button class="btn" id="a-center" type="button">Voir sur la carte</button><button class="btn" id="a-stop" type="button">Arrêter</button></div>
+     </div>
+    </div>
+    <h3>Relief jusqu'à la destination</h3>
+    <div class="prof" id="prof-tgt"></div>
+    <p class="note" id="prof-tgt-info"></p>
+   </div>
+  </div>
+
+  <div class="pane" id="pane-traces" hidden>
+   <h2>Mes traces</h2>
+   <p class="sub">Enregistre le chemin parcouru, avec distance, durée et dénivelé.</p>
+   <div id="rec-idle"><button class="btn rec block" id="rec-start" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>Enregistrer ma trace</button></div>
+   <div id="rec-live" hidden><div class="row2" style="margin-top:0"><button class="btn" id="rec-pause" type="button"></button><button class="btn dark" id="rec-stop" type="button">Terminer</button></div></div>
+   <label class="opt" style="border-top:0"><span class="lbl">Garder l'écran allumé pendant l'enregistrement</span><input type="checkbox" class="swi" id="keep-awake" checked></label>
+   <p class="note">Une appli web enregistre tant qu'elle est ouverte à l'écran : un téléphone verrouillé met la trace en pause.</p>
+   <div id="tracks"></div>
+   <div class="row2"><label class="btn" for="gpx-in">Importer un GPX</label><span></span></div>
+   <input class="vh" type="file" id="gpx-in" accept=".gpx,application/gpx+xml">
+   <p class="note" id="trk-status"></p>
+   <div id="prof-trk-wrap" hidden>
+    <h3>Profil d'altitude</h3>
+    <select class="in" id="prof-src" aria-label="Trace du profil"></select>
+    <div class="prof" id="prof-trk"></div>
+    <p class="note" id="prof-trk-info"></p>
+   </div>
+  </div>
+
+  <div class="pane" id="pane-plus" hidden>
+   <h2>Plus</h2>
+   <div class="box" id="off-card">
+    <h3>Hors ligne et installation</h3>
+    <p class="big" id="off-status"></p>
+    <div class="bar" id="off-bar" hidden><i></i></div>
+    <div class="stack"><button class="btn main block" id="off-go" type="button" hidden></button></div>
+    <div id="off-install"></div>
+    <div class="stack"><button class="btn block" id="share-link" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Envoyer le lien aux amis</button></div>
+   </div>
+   <div class="box">
+    <h3>GPS</h3>
+    <button class="btn block" id="gps" type="button">Activer le GPS</button>
+    <label class="field" for="gps-freq">Fréquence de mise à jour</label>
+    <select class="in" id="gps-freq"><option value="cont">En continu (le plus précis)</option><option value="30">Toutes les 30 s (économie de batterie)</option><option value="120">Toutes les 2 min (grosse économie)</option></select>
+    <p id="gps-status" class="note"></p>
+   </div>
+   <div class="box">
+    <h3>Lire un point</h3>
+    <div class="coord" id="coord"><span class="note" style="margin:0">Appui long sur la carte (clic droit sur ordinateur) pour lire les coordonnées et l'altitude d'un point.</span></div>
+   </div>
+   <div class="box">
+    <h3>Exporter en PDF</h3>
+    <label class="field" for="exp-title">Titre de la page</label>
+    <input class="in" id="exp-title" placeholder="Titre automatique selon la vue">
+    <label class="field" for="exp-orient">Format</label>
+    <select class="in" id="exp-orient"><option value="landscape">A4 paysage</option><option value="portrait">A4 portrait</option></select>
+    <div class="stack">
+     <button class="btn main" id="exp-one" type="button" disabled>Exporter la vue affichée</button>
+     <button class="btn" id="exp-all" type="button" disabled>Exporter les 4 vues du voyage</button>
+    </div>
+    <p id="exp-status">Préparation de l'export…</p>
+   </div>
+   <div class="attr" id="attr">Fonds : <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA), données © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, SRTM. Satellite : <a href="https://s2maps.eu">Sentinel-2 cloudless 2023</a> par EOX (données Copernicus modifiées, CC BY-NC-SA 4.0). Altitudes : Terrain Tiles (Mapzen / AWS Open Data, d'après SRTM), précision de l'ordre de 10 à 30 m. Points d'après OpenStreetMap ; les transferts sont tracés à vol d'oiseau.</div>
+  </div>
+ </div>
 </section>
-<p id="offline" class="note">Préparation du mode hors ligne…</p>
-<div class="attr">Fonds : <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA), données © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, SRTM · satellite : <a href="https://s2maps.eu">Sentinel-2 cloudless 2023</a> par EOX (données Copernicus modifiées, CC BY-NC-SA 4.0). Altitudes : Terrain Tiles (Mapzen / AWS Open Data, d'après SRTM), précision de l'ordre de 10 à 30 m. Points d'après OpenStreetMap ; les tracés de transfert sont à vol d'oiseau.</div>
-</aside>
-</main>
+
+<nav id="tabs" role="tablist" aria-label="Sections">
+ <button type="button" role="tab" data-tab="etapes" aria-selected="false"><span class="ti"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h12l-2.5 4.5L17 13H5"/></svg></span>Voyage</button>
+ <button type="button" role="tab" data-tab="aller" aria-selected="false"><span class="ti"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.4 5.2-5.2 2.4 2.4-5.2z" fill="currentColor"/></svg></span>Aller</button>
+ <button type="button" role="tab" data-tab="traces" aria-selected="false"><span class="ti"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H16"/></svg></span>Traces</button>
+ <button type="button" role="tab" data-tab="plus" aria-selected="false"><span class="ti"><svg class="i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></span>Plus<span class="badge" id="tab-badge" hidden></span></button>
+</nav>
+
+<div id="welcome" role="dialog" aria-modal="true" aria-labelledby="w-t" hidden>
+ <div class="mcard">
+  <h2 id="w-t">Avant de partir : 2 minutes, en wifi</h2>
+  <p class="sub" style="margin:0">Dans le désert il n'y a pas de réseau. Cette carte marche quand même, à condition de l'installer et de la laisser se télécharger une fois.</p>
+  <ol class="wsteps">
+   <li><div><b class="t">Installer l'appli sur le téléphone</b><div id="w-install"></div></div></li>
+   <li><div><b class="t">La télécharger pour le hors ligne</b><p class="note" id="w-status" style="font-size:15px;color:var(--ink)"></p><div class="bar" id="w-bar" hidden><i></i></div><div class="stack"><button class="btn block" id="w-go" type="button" hidden></button></div></div></li>
+   <li><div><b class="t">Sur place</b><p class="note" style="font-size:15px;color:var(--ink)">Ouvre « Sinaï » depuis l'écran d'accueil, même en mode avion. Le GPS marche sans réseau.</p></div></li>
+  </ol>
+  <div class="row2" style="margin-top:18px"><button class="btn" id="w-share" type="button">Envoyer aux amis</button><button class="btn dark" id="w-ok" type="button">C'est noté</button></div>
+ </div>
+</div>
+<div id="toast" role="status" aria-live="polite" hidden><span id="toast-t"></span><button id="toast-b" type="button" hidden></button></div>
 
 <script src="leaflet.js"></script>
 <script src="jspdf.umd.min.js"></script>
@@ -234,13 +440,34 @@ const VIEWS={
 const $=id=>document.getElementById(id);
 const fr=(v,d=4)=>v.toFixed(d).replace(".",",");
 let curTitle=VIEWS.sinai.t;
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const desk=matchMedia("(min-width:900px)");
+const root=document.documentElement;
+const qs=new URLSearchParams(location.search);
+let gpsOn=false,watch=null,timer=null,me=null,acc=null,first=true,pos=null,follow=false;
+let heading=null,compassAsked=false,oriRaf=0;
+let tgt=null,tline=null,navRaf=0,pin=null;
+let cur=null,paused=false,wake=null,recTimer=null;
+let tracks=LS.get("sinai-traces-v1",[]);if(!Array.isArray(tracks))tracks=[];
+let sheetState="closed",tab="etapes";
+let base=LS.get("sinai-fond","topo")==="sat"?"sat":"topo";
+const ICON={
+ pause:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+ play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg>',
+ arrow:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 39 43 24 34 9 43z" fill="#fff"/></svg>',
+ sat:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="14" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3"/><circle cx="24" cy="24" r="5" fill="#fff" fill-opacity=".5"/></svg>',
+ share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/></svg>',
+ chev:'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>'
+};
 
-const map=L.map("map",{zoomSnap:0.25,minZoom:7.5,maxZoom:17,attributionControl:false,maxBounds:[[26.9,31.8],[30.4,35.9]],maxBoundsViscosity:0.7});
+/* ---------- carte ---------- */
+const R11=L.latLngBounds(M[0].b);
+const map=L.map("map",{zoomControl:false,zoomSnap:0.25,minZoom:7.5,maxZoom:17,attributionControl:false,maxBounds:R11,maxBoundsViscosity:1});
+const fitMin=()=>map.setMinZoom(Math.max(7.5,map.getBoundsZoom(R11,true)));
+const padOpt=(maxZoom)=>{const o=desk.matches?{paddingTopLeft:[410,70],paddingBottomRight:[80,30]}:{paddingTopLeft:[24,130],paddingBottomRight:[74,90]};if(maxZoom)o.maxZoom=maxZoom;return o};
 map.createPane("base").style.zIndex=200;
 L.control.scale({imperial:false,position:"bottomleft"}).addTo(map);
-map.fitBounds(VIEWS.sinai.b);
-
-let base="topo";
+fitMin();map.fitBounds(L.latLngBounds(ETAPES.map(e=>[e.lat,e.lon])),padOpt());
 const ov={};
 function refresh(){
  const z=map.getZoom(),vb=map.getBounds().pad(0.3);
@@ -255,30 +482,20 @@ function refresh(){
 function zc(){const z=map.getZoom(),c=map.getContainer();[9,10,11,12,13].forEach(t=>c.classList.toggle("lt"+t,z<t))}
 map.on("moveend zoomend",refresh);map.on("zoomend",zc);
 refresh();zc();
+$("z-in").onclick=()=>map.zoomIn();$("z-out").onclick=()=>map.zoomOut();
 
-const pop=(p,col)=>`<strong>${p.name}</strong>${p.when?`<br><span class="when">${p.when}</span>`:""}<p>${p.text}</p><span class="ll">${fr(p.lat)}° N, ${fr(p.lon)}° E<span class="palt"></span></span><br><button class="go" data-ll="${p.lat},${p.lon}">Viser ce point</button>`;
+const PO={maxWidth:270,autoPanPaddingTopLeft:L.point(12,140),autoPanPaddingBottomRight:L.point(70,110)};
+const pop=p=>`<strong>${p.name}</strong>${p.when?`<br><span class="when">${p.when}</span>`:""}<p>${p.text}</p><span class="ll">${fr(p.lat)}° N, ${fr(p.lon)}° E<span class="palt"></span></span><div class="pacts"><button class="go" data-ll="${p.lat},${p.lon}">Me guider jusqu'ici</button></div>`;
 const gE=L.layerGroup().addTo(map),gR=L.layerGroup().addTo(map),gD=L.layerGroup().addTo(map),gT=L.layerGroup().addTo(map);
 LINES.forEach(l=>L.polyline(l,{color:"#d6127e",weight:2.5,dashArray:"6 6",interactive:false}).addTo(gT));
-const dot=(p,fill,g)=>L.circleMarker([p.lat,p.lon],{radius:6,color:"#fff",weight:2,fillColor:fill,fillOpacity:1}).bindPopup(pop(p)).bindTooltip(p.name,{permanent:true,direction:"right",offset:[8,0],className:"lbl lz"+p.lz}).addTo(g);
-DECOUVRIR.forEach(p=>dot(p,"#13242e",gD));
-RANDO.forEach(p=>dot(p,"#a8551b",gR));
+const dot=(p,fill,g)=>L.circleMarker([p.lat,p.lon],{radius:7,color:"#fff",weight:2,fillColor:fill,fillOpacity:1}).bindPopup(pop(p),PO).bindTooltip(p.name,{permanent:true,direction:"right",offset:[8,0],className:"lbl lz"+p.lz}).addTo(g);
+const mD=DECOUVRIR.map(p=>dot(p,"#13242e",gD));
+const mR=RANDO.map(p=>dot(p,"#a8551b",gR));
 const mk={};
-ETAPES.forEach(e=>{mk[e.n]=L.marker([e.lat,e.lon],{title:e.name,icon:L.divIcon({className:"pin",html:String(e.n),iconSize:[26,26]})}).bindPopup(pop(e)).bindTooltip(e.name,{permanent:true,direction:"right",offset:[14,0],className:"lbl lz"+e.lz}).addTo(gE)});
-
-$("steps").innerHTML=ETAPES.map(e=>`<li><button data-n="${e.n}"><b>${e.n}</b><span>${e.name}<small>${e.when}</small></span></button></li>`).join("");
-$("steps").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const e=ETAPES.find(x=>x.n==b.dataset.n);showMap&&showMap();map.flyTo([e.lat,e.lon],13,{duration:.8});setTimeout(()=>mk[e.n].openPopup(),850)});
-
-document.querySelectorAll("input[name=fond]").forEach(r=>r.addEventListener("change",()=>{if(r.checked){base=r.value;refresh()}}));
+ETAPES.forEach(e=>{mk[e.n]=L.marker([e.lat,e.lon],{title:e.name,icon:L.divIcon({className:"pin",html:String(e.n),iconSize:[28,28]})}).bindPopup(pop(e),PO).bindTooltip(e.name,{permanent:true,direction:"right",offset:[15,0],className:"lbl lz"+e.lz}).addTo(gE)});
 const LAY={"lay-etapes":gE,"lay-rando":gR,"lay-transferts":gT,"lay-decouvrir":gD};
 Object.keys(LAY).forEach(id=>$(id).addEventListener("change",()=>{$(id).checked?LAY[id].addTo(map):map.removeLayer(LAY[id])}));
 const on=id=>$(id).checked;
-document.querySelectorAll("[data-v]").forEach(b=>b.addEventListener("click",()=>{const v=VIEWS[b.dataset.v];curTitle=v.t;showMap&&showMap();map.flyToBounds(v.b,{duration:.8})}));
-
-map.on("click",e=>{
- const la=e.latlng.lat,lo=e.latlng.lng,txt=`${la.toFixed(5)}, ${lo.toFixed(5)}`;
- const ea=elev(la,lo);$("coord").innerHTML=`<code>${fr(la,5)}° N, ${fr(lo,5)}° E${ea!=null?` (altitude ${Math.round(ea)} m)`:""}</code><button class="btn" id="copy">Copier</button>`;
- $("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(txt);$("copy").textContent="Copié"}catch{$("copy").textContent="Copie impossible"}});
-});
 
 /* ---------- export ---------- */
 const imgCache={};
@@ -395,81 +612,231 @@ const dirName=b=>DIRS[Math.round(b/45)%8];
 const fmtD=m=>m<1000?`${Math.round(m)} m`:`${(m/1000).toFixed(m<10000?1:0).replace(".",",")} km`;
 const fmtDur=ms=>{const m=Math.round(ms/60000);return m<60?`${m} min`:`${Math.floor(m/60)} h ${String(m%60).padStart(2,"0")}`};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const hudVis=()=>{$("hud").hidden=$("hud-nav").hidden&&$("hud-rec").hidden};
+
+const fmtInt=n=>Math.round(n).toLocaleString("fr-FR");
+const towards=b=>{const n=dirName(b);return (/^[eo]/.test(n)?"vers l'":"vers le ")+n};
+const hTxt=dz=>Math.abs(dz)<10?"à peu près à la même altitude":`${Math.abs(dz)} m plus ${dz>0?"haut":"bas"}`;
+
+/* ---------- messages ---------- */
+let toastT=0;
+function toast(t,label,fn,ms=4500){
+ if(!$("welcome").hidden)return;
+ $("toast-t").textContent=t;const b=$("toast-b");b.hidden=!label;if(label){b.textContent=label;b.onclick=()=>{$("toast").hidden=true;fn&&fn()}}
+ $("toast").hidden=false;clearTimeout(toastT);if(ms)toastT=setTimeout(()=>{$("toast").hidden=true},ms);
+}
+
+/* ---------- panneau et onglets ---------- */
+function sheetH(s){
+ const H=innerHeight,tb=$("tabs").offsetHeight,top=parseFloat(getComputedStyle($("top")).paddingTop)||10;
+ const full=H-tb-top+4;
+ if(s==="half")return Math.round(Math.min(H*0.5,full));
+ if(s==="full")return Math.round(full);
+ return 0;
+}
+function setSheet(s){
+ if(desk.matches){sheetState="closed";document.body.dataset.sheet="desk";root.style.setProperty("--sheet","0px");syncTabs();return}
+ sheetState=s;document.body.dataset.sheet=s;root.style.setProperty("--sheet",sheetH(s)+"px");syncTabs();
+}
+function syncTabs(){document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===tab&&(desk.matches||sheetState!=="closed"))))}
+function showPane(t){tab=t;document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!=="pane-"+t)}
+function openTab(t,s){
+ const changed=t!==tab;showPane(t);
+ if(!desk.matches)setSheet(s||(sheetState==="closed"?"half":sheetState));else syncTabs();
+ if(changed)$("panes").scrollTop=0;
+ profile();
+}
+const closeSheet=()=>{if(!desk.matches&&sheetState!=="closed")setSheet("closed")};
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(!b)return;if(!desk.matches&&b.dataset.tab===tab&&sheetState!=="closed"){setSheet("closed");return}openTab(b.dataset.tab)});
+desk.addEventListener("change",()=>{showPane(tab);setSheet("closed")});
+addEventListener("resize",()=>{fitMin();if(!desk.matches&&!$("sheet").classList.contains("drag"))setSheet(sheetState)});
+{
+ const g=$("grab"),sh=$("sheet");let y0=0,h0=0,t0=0,moved=false,act=false;
+ g.addEventListener("pointerdown",e=>{if(desk.matches)return;act=true;y0=e.clientY;h0=sh.offsetHeight;t0=performance.now();moved=false;g.setPointerCapture(e.pointerId);sh.classList.add("drag")});
+ g.addEventListener("pointermove",e=>{if(!act)return;const dy=e.clientY-y0;if(Math.abs(dy)>5)moved=true;root.style.setProperty("--sheet",Math.max(0,Math.min(sheetH("full"),h0-dy))+"px")});
+ const end=e=>{if(!act)return;act=false;sh.classList.remove("drag");
+  if(!moved){setSheet(sheetState==="full"?"half":"full");return}
+  const dy=e.clientY-y0,v=dy/Math.max(1,performance.now()-t0),h=h0-dy,half=sheetH("half");let s;
+  if(v<-0.5)s=h0<half-10?"half":"full";
+  else if(v>0.5)s=h0>half+10?"half":"closed";
+  else s=[["closed",0],["half",half],["full",sheetH("full")]].reduce((a,b)=>Math.abs(b[1]-h)<Math.abs(a[1]-h)?b:a)[0];
+  setSheet(s);
+ };
+ g.addEventListener("pointerup",end);g.addEventListener("pointercancel",end);
+}
+
+/* ---------- calques ---------- */
+function syncBase(){document.querySelectorAll(".base").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.base===base)))}
+const layersOpen=o=>{$("layers").hidden=!o;$("btn-layers").setAttribute("aria-expanded",String(o))};
+$("btn-layers").onclick=()=>layersOpen($("layers").hidden);
+document.querySelectorAll(".base").forEach(b=>b.addEventListener("click",()=>{base=b.dataset.base;LS.set("sinai-fond",base);syncBase();refresh()}));
+syncBase();refresh();
+map.on("click",()=>{layersOpen(false);closeSheet()});
+addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("welcome").hidden){closeWelcome();return}if(!$("layers").hidden){layersOpen(false);return}closeSheet()});
+
+/* ---------- le voyage ---------- */
+function flyPoint(ll,z,m){closeSheet();layersOpen(false);map.flyTo(ll,Math.max(z,map.getZoom()>z?map.getZoom():z),{duration:.8});if(m)setTimeout(()=>m.openPopup(),850)}
+$("steps").innerHTML=ETAPES.map(e=>`<li><button type="button" data-n="${e.n}"><span class="num">${e.n}</span><span><span class="nm">${e.name}</span><small>${e.when}</small></span>${ICON.chev}</button></li>`).join("");
+$("rando-list").innerHTML=RANDO.map((p,i)=>`<li><button type="button" data-i="${i}"><span class="sw" style="background:var(--brown)"></span><span><span class="nm">${p.name}</span><small>${p.text}</small></span>${ICON.chev}</button></li>`).join("");
+$("dec-list").innerHTML=DECOUVRIR.map((p,i)=>`<li><button type="button" data-i="${i}"><span class="sw" style="background:#13242e"></span><span><span class="nm">${p.name}</span><small>${p.text}</small></span>${ICON.chev}</button></li>`).join("");
+$("steps").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const e=ETAPES.find(x=>x.n==b.dataset.n);flyPoint([e.lat,e.lon],13,mk[e.n])});
+$("rando-list").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const p=RANDO[b.dataset.i];flyPoint([p.lat,p.lon],13.5,mR[b.dataset.i])});
+$("dec-list").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const p=DECOUVRIR[b.dataset.i];flyPoint([p.lat,p.lon],13,mD[b.dataset.i])});
+document.querySelectorAll("[data-v]").forEach(b=>b.addEventListener("click",()=>{const v=VIEWS[b.dataset.v];curTitle=v.t;closeSheet();map.flyToBounds(v.b,{...padOpt(),duration:.8})}));
 
 /* ---------- GPS ---------- */
-const showMap=()=>{if(innerWidth<=820)map.getContainer().scrollIntoView({behavior:"smooth",block:"start"})};
-const GpsCtl=L.Control.extend({options:{position:"topleft"},onAdd(){const b=L.DomUtil.create("button","gpsbtn");b.type="button";b.title="Me localiser";b.setAttribute("aria-label","Me localiser");b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2"/></svg>';L.DomEvent.disableClickPropagation(b);L.DomEvent.on(b,"click",()=>$("gps").click());return b}});
-new GpsCtl().addTo(map);
-let gpsOn=false,watch=null,timer=null,me=null,acc=null,first=true,pos=null;
 const gs=t=>{$("gps-status").textContent=t};
-function onPos(p){
- const ll=[p.coords.latitude,p.coords.longitude],r=p.coords.accuracy;pos={ll,r};
- if(!me){acc=L.circle(ll,{radius:r,color:"#1a73e8",weight:1,fillOpacity:.12,interactive:false}).addTo(map);me=L.circleMarker(ll,{radius:8,color:"#fff",weight:3,fillColor:"#1a73e8",fillOpacity:1}).addTo(map)}
- else{me.setLatLng(ll);acc.setLatLng(ll).setRadius(r)}
- if(first){map.setView(ll,Math.max(map.getZoom(),12));first=false}
- const e=elev(ll[0],ll[1]),alt=e!=null?Math.round(e):(p.coords.altitude!=null?Math.round(p.coords.altitude):null);
- const mode=$("gps-freq").value,when=mode==="cont"?"":` Prochaine mise à jour dans ${mode==="30"?"30 s":"2 min"}.`;
- gs(`${fr(ll[0],5)}° N, ${fr(ll[1],5)}° E (± ${Math.round(r)} m)${alt!=null?`\nAltitude ≈ ${alt} m.`:""}${when}`);
- rec(p);nav();
+const meIcon=()=>L.divIcon({className:"me-ic",html:'<div class="me"><svg class="cone" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 32 18 3a32 32 0 0 1 28 0z" fill="#1a73e8" fill-opacity=".3"/></svg><i></i></div>',iconSize:[64,64]});
+function cone(){if(!me)return;const el=me.getElement();if(!el)return;const c=el.querySelector(".cone");c.style.display=heading==null?"none":"";if(heading!=null)c.style.transform=`rotate(${heading}deg)`}
+function fabState(){
+ const b=$("fab-gps");b.classList.toggle("on",gpsOn);b.classList.toggle("follow",gpsOn&&follow&&!!pos);b.classList.toggle("wait",gpsOn&&!pos);
+ b.setAttribute("aria-label",!gpsOn?"Me localiser":follow?"La carte suit ma position":"Recentrer sur ma position");
+ $("hud-gps").hidden=!gpsOn;$("gps").textContent=gpsOn?"Arrêter le GPS":"Activer le GPS";$("gps").classList.toggle("main",!gpsOn);
+ if(gpsOn&&!pos){$("g-alt").textContent="Recherche…";$("g-acc").textContent=""}
 }
-function onErr(e){gs(e.code===1?"Localisation refusée : autorise-la dans les réglages du téléphone.":"Position introuvable pour l'instant ; réessaie à découvert.")}
+function onPos(p){
+ const ll=[p.coords.latitude,p.coords.longitude],r=p.coords.accuracy;
+ const e=elev(ll[0],ll[1]),alt=e!=null?Math.round(e):(p.coords.altitude!=null?Math.round(p.coords.altitude):null);
+ pos={ll,r,alt};
+ if(!me){acc=L.circle(ll,{radius:r,color:"#1a73e8",weight:1,fillOpacity:.1,interactive:false}).addTo(map);me=L.marker(ll,{icon:meIcon(),interactive:false,keyboard:false,zIndexOffset:1000}).addTo(map);cone()}
+ else{me.setLatLng(ll);acc.setLatLng(ll).setRadius(r)}
+ if(first){map.setView(ll,Math.max(map.getZoom(),13));first=false}else if(follow)map.panTo(ll,{animate:true});
+ const mode=$("gps-freq").value,when=mode==="cont"?"":` Prochaine mise à jour dans ${mode==="30"?"30 s":"2 min"}.`;
+ gs(`${fr(ll[0],5)}° N, ${fr(ll[1],5)}° E (± ${Math.round(r)} m)${alt!=null?`\nAltitude ≈ ${fmtInt(alt)} m.`:""}${when}`);
+ $("g-alt").textContent=alt!=null?`${fmtInt(alt)} m`:"Position";$("g-acc").textContent=`± ${Math.round(r)} m`;
+ fabState();rec(p);nav();
+}
+function onErr(e){
+ const t=e.code===1?"Localisation refusée : autorise-la dans les réglages du téléphone.":"Position introuvable pour l'instant ; réessaie à découvert.";
+ gs(t);if(e.code===1){gpsStop();toast(t)}
+}
 function startGps(){
  const mode=$("gps-freq").value,opt={enableHighAccuracy:true,maximumAge:5000,timeout:30000};
  if(mode==="cont")watch=navigator.geolocation.watchPosition(onPos,onErr,opt);
  else{const get=()=>navigator.geolocation.getCurrentPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:0,timeout:30000});get();timer=setInterval(get,+mode*1000)}
 }
-function stopGps(){if(watch!==null)navigator.geolocation.clearWatch(watch);if(timer)clearInterval(timer);watch=timer=null}
+function stopWatch(){if(watch!==null)navigator.geolocation.clearWatch(watch);if(timer)clearInterval(timer);watch=timer=null}
 function gpsStart(){
  if(gpsOn)return true;
- if(!("geolocation" in navigator)){gs("Pas de GPS disponible sur cet appareil.");return false}
- askCompass();gpsOn=true;first=true;showMap();gs("Recherche de la position… (le GPS marche sans réseau)");$("gps").textContent="Arrêter la localisation";startGps();return true;
+ if(!("geolocation" in navigator)){gs("Pas de GPS disponible sur cet appareil.");toast("Pas de GPS disponible sur cet appareil.");return false}
+ askCompass();gpsOn=true;first=true;gs("Recherche de la position… (le GPS marche sans réseau)");startGps();fabState();return true;
 }
-$("gps").addEventListener("click",()=>{
- if(!gpsOn){gpsStart();return}
- gpsOn=false;stopGps();me&&map.removeLayer(me);acc&&map.removeLayer(acc);me=acc=null;pos=null;$("gps").textContent="Me localiser (GPS)";gs(cur?"Enregistrement en pause tant que le GPS est arrêté.":"");nav();
-});
-$("gps-freq").addEventListener("change",()=>{if(gpsOn){stopGps();startGps()}});
+function gpsStop(){
+ gpsOn=false;follow=false;stopWatch();me&&map.removeLayer(me);acc&&map.removeLayer(acc);me=acc=null;pos=null;gs("");fabState();nav();
+ if(cur&&!paused)toast("Trace en pause tant que le GPS est arrêté.");
+}
+$("fab-gps").onclick=()=>{askCompass();if(!gpsOn){follow=true;gpsStart();return}follow=true;if(pos)map.setView(pos.ll,Math.max(map.getZoom(),14));fabState()};
+$("g-stop").onclick=gpsStop;
+$("gps").onclick=()=>{if(gpsOn)gpsStop();else{follow=true;gpsStart();closeSheet()}};
+map.on("dragstart",()=>{if(follow){follow=false;fabState()}});
+$("gps-freq").value=LS.get("sinai-gps-freq","cont");if(!$("gps-freq").value)$("gps-freq").value="cont";
+$("gps-freq").addEventListener("change",()=>{LS.set("sinai-gps-freq",$("gps-freq").value);if(gpsOn){stopWatch();startGps()}});
 
 /* ---------- boussole ---------- */
-let heading=null,compassAsked=false;
-function onOri(e){let h=null;if(typeof e.webkitCompassHeading==="number")h=e.webkitCompassHeading;else if(e.absolute&&typeof e.alpha==="number")h=360-e.alpha;if(h==null)return;const so=(screen.orientation&&screen.orientation.angle)||0;heading=(h+so+360)%360;nav()}
+function onOri(e){
+ let h=null;
+ if(typeof e.webkitCompassHeading==="number")h=e.webkitCompassHeading;
+ else if(e.absolute&&typeof e.alpha==="number")h=360-e.alpha;
+ if(h==null)return;
+ const so=(screen.orientation&&screen.orientation.angle)||0;heading=(h+so+360)%360;
+ if(!oriRaf)oriRaf=requestAnimationFrame(()=>{oriRaf=0;cone();drawNav()});
+}
 async function askCompass(){
  if(compassAsked)return;compassAsked=true;
- try{if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function")await DeviceOrientationEvent.requestPermission()}catch{}
+ try{if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function")await DeviceOrientationEvent.requestPermission()}
+ catch{compassAsked=false;return}
  addEventListener("deviceorientationabsolute",onOri,true);addEventListener("deviceorientation",onOri,true);
 }
 
 /* ---------- aller vers un point ---------- */
-const TARGETS=[...ETAPES.map(e=>({k:"e"+e.n,name:`${e.n}. ${e.name}`,lat:e.lat,lon:e.lon})),...RANDO.map((p,i)=>({k:"r"+i,name:p.name,lat:p.lat,lon:p.lon})),...DECOUVRIR.map((p,i)=>({k:"d"+i,name:p.name,lat:p.lat,lon:p.lon}))];
-$("target").innerHTML='<option value="">Aucune cible</option>'+TARGETS.map(t=>`<option value="${t.k}">${esc(t.name)}</option>`).join("");
-let tgt=null,tline=null,navRaf=0;
-function setTarget(k){$("target").value=k;tgt=TARGETS.find(t=>t.k===k)||null;nav();profile()}
-$("target").addEventListener("change",()=>setTarget($("target").value));
-map.on("popupopen",ev=>{const b=ev.popup.getElement().querySelector(".go");if(!b)return;const sp=ev.popup.getElement().querySelector(".palt"),[pla,plo]=b.dataset.ll.split(",").map(Number),pe=elev(pla,plo);if(sp)sp.textContent=pe!=null?` (altitude ${Math.round(pe)} m)`:"";b.onclick=()=>{const t=TARGETS.find(x=>`${x.lat},${x.lon}`===b.dataset.ll);if(t){setTarget(t.k);map.closePopup();if(!gpsOn)gpsStart()}}});
+const TARGETS=[
+ ...ETAPES.map(e=>({k:"e"+e.n,g:"Étapes du voyage",name:`${e.n}. ${e.name}`,lat:e.lat,lon:e.lon})),
+ ...RANDO.map((p,i)=>({k:"r"+i,g:"Rando dans le désert",name:p.name,lat:p.lat,lon:p.lon})),
+ ...DECOUVRIR.map((p,i)=>({k:"d"+i,g:"À découvrir",name:p.name,lat:p.lat,lon:p.lon}))
+];
+function fillTargets(){
+ const gr={};TARGETS.forEach(t=>(gr[t.g]=gr[t.g]||[]).push(t));
+ $("target").innerHTML='<option value="">Choisir une destination…</option>'+Object.entries(gr).map(([g,l])=>`<optgroup label="${esc(g)}">${l.map(t=>`<option value="${t.k}">${esc(t.name)}</option>`).join("")}</optgroup>`).join("");
+ $("target").value=tgt?tgt.k:"";
+}
+function pinTarget(la,lo){
+ const i=TARGETS.findIndex(t=>t.k==="pin");if(i>=0)TARGETS.splice(i,1);
+ const t={k:"pin",g:"Point choisi sur la carte",name:`Point choisi (${fr(la,4)}° N, ${fr(lo,4)}° E)`,lat:la,lon:lo};TARGETS.push(t);fillTargets();return t;
+}
+function setTarget(k){
+ tgt=TARGETS.find(t=>t.k===k)||null;$("target").value=tgt?tgt.k:"";
+ LS.set("sinai-cible",tgt?{k:tgt.k,lat:tgt.lat,lon:tgt.lon}:null);
+ if(tgt&&tgt.k==="pin"&&!pin)pinMarker(tgt.lat,tgt.lon);
+ if(pin&&!(tgt&&tgt.k==="pin")&&!pin.isPopupOpen()){map.removeLayer(pin);pin=null}
+ nav();profile();
+}
+function guide(t){
+ setTarget(t.k);map.closePopup();askCompass();closeSheet();layersOpen(false);
+ if(!gpsOn){follow=false;gpsStart()}
+ else if(pos)map.fitBounds(L.latLngBounds([pos.ll,[t.lat,t.lon]]),padOpt(15));
+}
+$("target").addEventListener("change",()=>{const t=TARGETS.find(x=>x.k===$("target").value);if(t)guide(t);else setTarget("")});
+$("n-x").onclick=e=>{e.stopPropagation();setTarget("")};
+$("hud-nav").onclick=()=>openTab("aller","half");
+$("a-stop").onclick=()=>setTarget("");
+$("a-gps").onclick=()=>{askCompass();follow=false;gpsStart();closeSheet()};
+$("a-center").onclick=()=>{if(!tgt)return;closeSheet();const b=pos?L.latLngBounds([pos.ll,[tgt.lat,tgt.lon]]):L.latLngBounds([[tgt.lat,tgt.lon],[tgt.lat,tgt.lon]]);map.fitBounds(b,padOpt(14))};
+map.on("popupopen",ev=>{
+ const el=ev.popup.getElement(),go=el.querySelector(".go"),cp=el.querySelector(".go2"),sp=el.querySelector(".palt");
+ if(go&&go.dataset.ll){const [la,lo]=go.dataset.ll.split(",").map(Number),pe=elev(la,lo);if(sp)sp.textContent=pe!=null?` (altitude ${fmtInt(pe)} m)`:"";go.onclick=()=>{const t=TARGETS.find(x=>x.lat===la&&x.lon===lo);if(t)guide(t)}}
+ if(go&&go.dataset.pin){go.onclick=()=>{const [la,lo]=go.dataset.pin.split(",").map(Number);guide(pinTarget(la,lo))}}
+ if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(cp.dataset.copy);cp.textContent="Copié"}catch{cp.textContent="Impossible"}};
+});
+map.on("contextmenu",e=>dropPin(e.latlng));
+function pinMarker(la,lo){
+ if(pin)map.removeLayer(pin);
+ const ea=elev(la,lo),txt=`${la.toFixed(5)}, ${lo.toFixed(5)}`;
+ const m=pin=L.marker([la,lo],{icon:L.divIcon({className:"pin-ic",html:"<i></i>",iconSize:[28,38],iconAnchor:[14,36],popupAnchor:[0,-30]}),keyboard:false}).addTo(map)
+  .bindPopup(`<strong>Point choisi</strong><br><span class="ll">${fr(la,5)}° N, ${fr(lo,5)}° E${ea!=null?`<br>Altitude ${fmtInt(ea)} m`:""}</span><div class="pacts"><button class="go" data-pin="${la},${lo}">Me guider jusqu'ici</button><button class="go2" data-copy="${txt}">Copier</button></div>`,PO);
+ m.on("popupclose",()=>{if(pin===m&&!(tgt&&tgt.k==="pin"&&tgt.lat===la&&tgt.lon===lo)){map.removeLayer(m);pin=null}});
+ return m;
+}
+function dropPin(ll){
+ const la=ll.lat,lo=ll.lng,ea=elev(la,lo),txt=`${la.toFixed(5)}, ${lo.toFixed(5)}`;
+ pinMarker(la,lo).openPopup();
+ $("coord").innerHTML=`<code>${fr(la,5)}° N, ${fr(lo,5)}° E${ea!=null?` (altitude ${fmtInt(ea)} m)`:""}</code><button class="btn sm" id="copy" type="button">Copier</button>`;
+ $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(txt);$("copy").textContent="Copié"}catch{$("copy").textContent="Copie impossible"}};
+}
 function nav(){if(!navRaf)navRaf=requestAnimationFrame(()=>{navRaf=0;drawNav()})}
 function drawNav(){
  const el=$("hud-nav");
- if(!tgt){el.hidden=true;if(tline){map.removeLayer(tline);tline=null}$("nav-info").textContent="Choisis une cible, ou touche un repère sur la carte puis « Viser ce point ».";hudVis();return}
- el.hidden=false;
- if(!pos){if(tline){map.removeLayer(tline);tline=null}el.innerHTML=`<div><b>${esc(tgt.name)}</b><small>Active le GPS pour voir la distance et la direction.</small></div>`;$("nav-info").textContent="Active le GPS pour la distance et la direction.";hudVis();return}
+ if(!tgt){el.hidden=true;if(tline){map.removeLayer(tline);tline=null}renderAller();return}
+ el.hidden=false;$("n-t").textContent=tgt.name;
+ if(!pos){
+  if(tline){map.removeLayer(tline);tline=null}
+  if($("n-arrow").dataset.k!=="sat"){$("n-arrow").innerHTML=ICON.sat;$("n-arrow").dataset.k="sat"}
+  $("n-d").textContent=gpsOn?"Recherche…":"Position éteinte";$("n-s").textContent=gpsOn?"Recherche de ta position (le GPS marche sans réseau).":"Touche le bouton de position pour être guidé.";$("n-h").textContent="";
+  renderAller();return;
+ }
  const to=[tgt.lat,tgt.lon],d=dist(pos.ll,to),b=bearing(pos.ll,to),rot=((heading!=null?b-heading:b)+540)%360-180;
- const e1=elev(...pos.ll),e2=elev(...to),dz=e1!=null&&e2!=null?Math.round(e2-e1):null;
- const line=`${fmtD(d)} vers le ${dirName(b)} (${Math.round(b)}°)${dz!=null?`, ${Math.abs(dz)<10?"à peu près à la même altitude":`${Math.abs(dz)} m plus ${dz>0?"haut":"bas"}`}`:""}`;
- el.innerHTML=`<svg class="arrow" viewBox="0 0 40 40" style="transform:rotate(${rot}deg)" aria-hidden="true"><path d="M20 2 L32 36 L20 28 L8 36 Z" fill="#d6127e" stroke="#fff" stroke-width="2"/></svg><div><b>${esc(tgt.name)}</b>${line}<small>${heading!=null?"La flèche suit ta boussole : marche dans sa direction.":"Flèche orientée par rapport au nord (haut de la carte)."} À vol d'oiseau.</small></div>`;
- $("nav-info").textContent=`${tgt.name} : ${line}, à vol d'oiseau.`;
- const ll=[pos.ll,to];if(tline)tline.setLatLngs(ll);else tline=L.polyline(ll,{color:"#d6127e",weight:2,dashArray:"2 6",interactive:false}).addTo(map);
- hudVis();
+ const e2=elev(...to),dz=pos.alt!=null&&e2!=null?Math.round(e2-pos.alt):null;
+ if($("n-arrow").dataset.k!=="arrow"){$("n-arrow").innerHTML=ICON.arrow;$("n-arrow").dataset.k="arrow"}
+ $("n-arrow").firstElementChild.style.transform=`rotate(${rot}deg)`;
+ $("n-d").textContent=fmtD(d);
+ $("n-s").textContent=`${towards(b).replace(/^v/,"V")} (${Math.round(b)}°)${dz!=null?`, ${hTxt(dz)}`:""}`;
+ $("n-h").textContent=heading!=null?"Flèche guidée par la boussole, à vol d'oiseau":"Nord en haut de l'écran, à vol d'oiseau";
+ const ll=[pos.ll,to];if(tline)tline.setLatLngs(ll);else tline=L.polyline(ll,{color:"#d6127e",weight:3,dashArray:"2 7",lineCap:"round",interactive:false}).addTo(map);
+ renderAller();
+}
+function renderAller(){
+ const has=!!tgt;$("aller-empty").hidden=has;$("aller-on").hidden=!has;$("a-gps").hidden=gpsOn;
+ if(!has)return;
+ $("a-name").textContent=tgt.name;
+ if(pos){const to=[tgt.lat,tgt.lon],d=dist(pos.ll,to),b=bearing(pos.ll,to),e2=elev(...to),dz=pos.alt!=null&&e2!=null?Math.round(e2-pos.alt):null;
+  $("a-sum").textContent=`${fmtD(d)} à vol d'oiseau, ${towards(b)} (${Math.round(b)}°)${dz!=null?`, ${hTxt(dz)}`:""}.`}
+ else $("a-sum").textContent=gpsOn?"Recherche de ta position…":"Active ta position pour voir la distance et la direction.";
 }
 
 /* ---------- traces ---------- */
 const TK="sinai-traces-v1";
-let tracks=[];try{tracks=JSON.parse(localStorage.getItem(TK)||"[]")}catch{tracks=[]}
 const ts=t=>{$("trk-status").textContent=t};
-const saveT=()=>{try{localStorage.setItem(TK,JSON.stringify(tracks))}catch{ts("Mémoire du téléphone pleine : exporte puis supprime une ancienne trace.")}};
+const saveT=()=>{try{localStorage.setItem(TK,JSON.stringify(tracks.map(({_del,...t})=>t)))}catch{ts("Mémoire du téléphone pleine : exporte puis supprime une ancienne trace.")}};
 const gTracks=L.layerGroup().addTo(map),tLines={};
-let cur=null,paused=false,wake=null;
-function drawTrack(t){if(tLines[t.id]){gTracks.removeLayer(tLines[t.id]);delete tLines[t.id]}if(t.show&&t.pts.length>1)tLines[t.id]=L.polyline(t.pts.map(p=>[p[0],p[1]]),{color:t.imp?"#2a7de1":"#ff6a00",weight:4,opacity:.9,interactive:false}).addTo(gTracks)}
+function drawTrack(t){if(tLines[t.id]){gTracks.removeLayer(tLines[t.id]);delete tLines[t.id]}if(t.show&&t.pts.length>1)tLines[t.id]=L.polyline(t.pts.map(p=>[p[0],p[1]]),{color:t.imp?"#2a7de1":"#ff6a00",weight:5,opacity:.9,lineJoin:"round",interactive:false}).addTo(gTracks)}
 function stats(t){let d=0,up=0,dn=0,last=null,ref=null;for(const p of t.pts){if(last)d+=dist(last,p);last=p;const e=p[3];if(e==null)continue;if(ref==null)ref=e;else if(e-ref>=5){up+=e-ref;ref=e}else if(ref-e>=5){dn+=ref-e;ref=e}}const n=t.pts.length,dur=n>1&&t.pts[0][2]&&t.pts[n-1][2]?t.pts[n-1][2]-t.pts[0][2]:0;return {d,up:Math.round(up),dn:Math.round(dn),dur}}
 const statLine=t=>{const s=stats(t);return `${fmtD(s.d)}${s.dur?` en ${fmtDur(s.dur)}`:""}, montée ${s.up} m, descente ${s.dn} m`};
 function rec(p){
@@ -478,51 +845,63 @@ function rec(p){
  if(last&&dist(last,ll)<10)return;
  const e=elev(ll[0],ll[1]);
  cur.pts.push([+ll[0].toFixed(6),+ll[1].toFixed(6),p.timestamp,e!=null?Math.round(e):(p.coords.altitude!=null?Math.round(p.coords.altitude):null)]);
- saveT();drawTrack(cur);renderTracks();recHud();
+ saveT();drawTrack(cur);renderTracks();recUI();profile();
 }
-function recHud(){
- const el=$("hud-rec");
- if(!cur){el.hidden=true;hudVis();return}
- el.hidden=false;el.className=paused?"paused":"";
- el.innerHTML=`<span class="recdot"></span><div><b>${paused?"Enregistrement en pause":"Enregistrement en cours"}</b>${statLine(cur)}</div>`;
- hudVis();
+function recUI(){
+ const live=!!cur;$("hud-rec").hidden=!live;$("fab-rec").hidden=live;$("rec-idle").hidden=live;$("rec-live").hidden=!live;
+ if(!live)return;
+ const s=stats(cur);
+ $("hud-rec").classList.toggle("paused",paused);
+ $("r-lbl").textContent=paused?"En pause":"Enregistrement";
+ $("r-d").textContent=fmtD(s.d);$("r-t").textContent=fmtDur(Date.now()-cur.t0);$("r-up").textContent=`montée ${s.up} m`;
+ $("r-pause").innerHTML=paused?ICON.play:ICON.pause;$("r-pause").setAttribute("aria-label",paused?"Reprendre":"Mettre en pause");
+ $("rec-pause").innerHTML=(paused?ICON.play+"Reprendre":ICON.pause+"Pause");
 }
 async function lockScreen(){if(!$("keep-awake").checked||!("wakeLock" in navigator))return;try{wake=await navigator.wakeLock.request("screen")}catch{}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&cur&&!paused)lockScreen()});
-$("rec-start").addEventListener("click",()=>{
+const two=n=>String(n).padStart(2,"0");
+function startRec(){
  if(cur)return;
+ askCompass();
  if(!gpsStart())return;
  const d=new Date();
- cur={id:Date.now(),name:`Trace du ${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")} à ${String(d.getHours()).padStart(2,"0")} h ${String(d.getMinutes()).padStart(2,"0")}`,pts:[],show:true};
+ cur={id:Date.now(),t0:Date.now(),name:`Trace du ${two(d.getDate())}/${two(d.getMonth()+1)} à ${two(d.getHours())} h ${two(d.getMinutes())}`,pts:[],show:true};
  tracks.unshift(cur);paused=false;saveT();lockScreen();
- $("rec-start").disabled=true;$("rec-pause").disabled=false;$("rec-stop").disabled=false;$("rec-pause").textContent="Pause";
- ts("C'est parti : la trace s'enregistre tous les 10 m environ.");renderTracks();recHud();$("prof-src").value=String(cur.id);profile();
-});
-$("rec-pause").addEventListener("click",()=>{if(!cur)return;paused=!paused;$("rec-pause").textContent=paused?"Reprendre":"Pause";if(paused){wake&&wake.release().catch(()=>{});wake=null}else lockScreen();recHud()});
-$("rec-stop").addEventListener("click",()=>{
- if(!cur)return;const t=cur;cur=null;paused=false;wake&&wake.release().catch(()=>{});wake=null;
- if(t.pts.length<2){tracks=tracks.filter(x=>x!==t);ts("Trace trop courte : rien n'a été gardé.")}else ts(`Trace gardée : ${statLine(t)}.`);
- saveT();drawTrack(t);$("rec-start").disabled=false;$("rec-pause").disabled=true;$("rec-stop").disabled=true;renderTracks();recHud();profile();
-});
+ clearInterval(recTimer);recTimer=setInterval(recUI,15000);
+ ts("C'est parti : la trace s'enregistre tous les 10 m environ.");
+ toast("Enregistrement lancé. Garde l'appli ouverte.");
+ renderTracks();recUI();$("prof-src").value=String(cur.id);profile();
+}
+function pauseRec(){if(!cur)return;paused=!paused;if(paused){wake&&wake.release().catch(()=>{});wake=null}else lockScreen();recUI()}
+function stopRec(){
+ if(!cur)return;const t=cur;cur=null;paused=false;clearInterval(recTimer);wake&&wake.release().catch(()=>{});wake=null;
+ if(t.pts.length<2){tracks=tracks.filter(x=>x!==t);ts("Trace trop courte : rien n'a été gardé.");toast("Trace trop courte : rien n'a été gardé.")}
+ else{ts(`Trace gardée : ${statLine(t)}.`);toast(`Trace gardée : ${fmtD(stats(t).d)}.`,"Voir",()=>openTab("traces","half"))}
+ saveT();drawTrack(t);renderTracks();recUI();profile();
+}
+$("fab-rec").onclick=startRec;$("rec-start").onclick=startRec;
+$("r-pause").onclick=e=>{e.stopPropagation();pauseRec()};$("rec-pause").onclick=pauseRec;
+$("r-stop").onclick=e=>{e.stopPropagation();stopRec()};$("rec-stop").onclick=stopRec;
+$("hud-rec").onclick=()=>openTab("traces","half");
 function gpx(t){
  const pts=t.pts.map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}">${p[3]!=null?`<ele>${p[3]}</ele>`:""}${p[2]?`<time>${new Date(p[2]).toISOString()}</time>`:""}</trkpt>`).join("\n");
  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Carte du Sinaï Sud" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>${esc(t.name)}</name><trkseg>\n${pts}\n</trkseg></trk>\n</gpx>\n`;
 }
 function renderTracks(){
- $("tracks").innerHTML=tracks.map(t=>`<div class="trk" data-id="${t.id}"><label class="opt" style="min-height:32px"><input type="checkbox" data-a="show" ${t.show?"checked":""}> <span><b>${esc(t.name)}</b>${t===cur?" (en cours)":""}<br><small>${statLine(t)}</small></span></label><div class="acts"><button class="btn" data-a="zoom">Voir</button><button class="btn" data-a="prof">Profil</button><button class="btn" data-a="gpx">Exporter GPX</button>${t===cur?"":`<button class="btn" data-a="del">${t._del?"Confirmer la suppression":"Supprimer"}</button>`}</div></div>`).join("");
+ $("tracks").innerHTML=tracks.length?tracks.map(t=>`<div class="trk" data-id="${t.id}"><div class="trk-h"><div><b>${esc(t.name)}</b>${t===cur?' <span class="live">en cours</span>':""}<small>${statLine(t)}</small></div><input type="checkbox" class="swi" data-a="show" aria-label="Afficher sur la carte" ${t.show?"checked":""}></div><div class="acts"><button class="btn sm" type="button" data-a="zoom">Voir</button><button class="btn sm" type="button" data-a="prof">Profil</button><button class="btn sm" type="button" data-a="gpx">GPX</button>${t===cur?"":`<button class="btn sm${t._del?" danger":""}" type="button" data-a="del">${t._del?"Confirmer":"Supprimer"}</button>`}</div></div>`).join(""):'<p class="empty">Aucune trace pour l\'instant. Lance un enregistrement au départ de la rando, ou importe un fichier GPX.</p>';
  const sel=$("prof-src"),v=sel.value;
- sel.innerHTML='<option value="tgt">Vers la cible (à vol d\'oiseau)</option>'+tracks.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("");
+ sel.innerHTML=tracks.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("");
  if([...sel.options].some(o=>o.value===v))sel.value=v;
+ $("prof-trk-wrap").hidden=!tracks.length;
 }
 $("tracks").addEventListener("click",ev=>{
- const b=ev.target.closest("[data-a]");if(!b)return;const box=b.closest(".trk"),t=tracks.find(x=>String(x.id)===box.dataset.id);if(!t)return;const a=b.dataset.a;
- if(a==="show"){t.show=b.checked;saveT();drawTrack(t);return}
- if(a==="zoom"&&t.pts.length>1){showMap();map.fitBounds(L.latLngBounds(t.pts.map(p=>[p[0],p[1]])).pad(0.15))}
- if(a==="prof"){$("prof-src").value=String(t.id);profile();$("prof").scrollIntoView({behavior:"smooth",block:"center"})}
+ const b=ev.target.closest("[data-a]");if(!b||b.dataset.a==="show")return;const box=b.closest(".trk"),t=tracks.find(x=>String(x.id)===box.dataset.id);if(!t)return;const a=b.dataset.a;
+ if(a==="zoom"&&t.pts.length>1){closeSheet();if(!t.show){t.show=true;saveT();drawTrack(t);renderTracks()}map.fitBounds(L.latLngBounds(t.pts.map(p=>[p[0],p[1]])),padOpt(16))}
+ if(a==="prof"){$("prof-src").value=String(t.id);profile();$("prof-trk-wrap").scrollIntoView({behavior:"smooth",block:"start"})}
  if(a==="gpx"){const blob=new Blob([gpx(t)],{type:"application/gpx+xml"});const l=document.createElement("a");l.href=URL.createObjectURL(blob);l.download=t.name.replace(/[^\p{L}\p{N} _-]+/gu," ").replace(/\s+/g," ").trim()+".gpx";document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove()},5000)}
  if(a==="del"){if(!t._del){t._del=true;renderTracks();setTimeout(()=>{t._del=false;renderTracks()},4000);return}tracks=tracks.filter(x=>x!==t);if(tLines[t.id]){gTracks.removeLayer(tLines[t.id]);delete tLines[t.id]}saveT();renderTracks();profile()}
 });
-$("tracks").addEventListener("change",ev=>{if(ev.target.dataset.a==="show"){const box=ev.target.closest(".trk"),t=tracks.find(x=>String(x.id)===box.dataset.id);if(t){t.show=ev.target.checked;saveT();drawTrack(t)}}});
+$("tracks").addEventListener("change",ev=>{if(ev.target.dataset.a!=="show")return;const box=ev.target.closest(".trk"),t=tracks.find(x=>String(x.id)===box.dataset.id);if(t){t.show=ev.target.checked;saveT();drawTrack(t)}});
 $("gpx-in").addEventListener("change",async()=>{
  const f=$("gpx-in").files[0];if(!f)return;
  try{
@@ -533,47 +912,142 @@ $("gpx-in").addEventListener("change",async()=>{
   const nm=doc.getElementsByTagName("name")[0];
   const t={id:Date.now(),name:(nm&&nm.textContent.trim())||f.name.replace(/\.gpx$/i,""),pts,show:true,imp:true};
   tracks.unshift(t);saveT();drawTrack(t);renderTracks();ts(`Trace importée : ${statLine(t)}.`);
-  showMap();map.fitBounds(L.latLngBounds(pts.map(p=>[p[0],p[1]])).pad(0.15));$("prof-src").value=String(t.id);profile();
+  $("prof-src").value=String(t.id);profile();
+  closeSheet();map.fitBounds(L.latLngBounds(pts.map(p=>[p[0],p[1]])),padOpt(16));
+  toast(`Trace importée : ${fmtD(stats(t).d)}.`,"Voir",()=>openTab("traces","half"));
  }catch{ts("Fichier GPX illisible.")}
  $("gpx-in").value="";
 });
 tracks.forEach(t=>{t.show=t.show!==false;drawTrack(t)});
 
-/* ---------- profil d'altitude ---------- */
+/* ---------- profils d'altitude ---------- */
 $("prof-src").addEventListener("change",profile);
-function profile(){
- const box=$("prof"),info=$("prof-info"),src=$("prof-src").value||"tgt";
- let pts=[];
- if(src==="tgt"){
-  if(!tgt){box.innerHTML="";info.textContent="Choisis une cible pour voir le relief entre toi et elle, ou une trace.";return}
-  if(!pos){box.innerHTML="";info.textContent="Active le GPS pour voir le relief entre ta position et la cible.";return}
-  const a=pos.ll,b=[tgt.lat,tgt.lon],n=120;
-  for(let i=0;i<=n;i++){const la=a[0]+(b[0]-a[0])*i/n,lo=a[1]+(b[1]-a[1])*i/n;pts.push([la,lo,0,elev(la,lo)])}
- }else{const t=tracks.find(x=>String(x.id)===src);if(t)pts=t.pts}
+function drawProf(box,info,pts,line){
  const xs=[],ys=[];let d=0;
  pts.forEach((p,i)=>{if(i)d+=dist(pts[i-1],p);if(p[3]!=null){xs.push(d);ys.push(p[3])}});
  if(ys.length<2){box.innerHTML="";info.textContent=demData?"Pas encore assez de points pour tracer le profil.":"Chargement des altitudes…";return}
- const W=box.clientWidth||300,H=150,pl=50,pb=20,pt=10,pr=8;
+ const s=stats({pts:xs.map((x,i)=>[0,0,0,ys[i]])}),L_=xs[xs.length-1];
+ info.textContent=`${fmtD(L_)}, de ${fmtInt(ys[0])} m à ${fmtInt(ys[ys.length-1])} m, montée ${s.up} m, descente ${s.dn} m.${line?" Relief en ligne droite, pas le chemin réel.":""}`;
+ const W=box.clientWidth;if(!W)return;
+ const H=150,pl=50,pb=20,pt=10,pr=8;
  let mn=Math.min(...ys),mx=Math.max(...ys);if(mx-mn<20){mn-=10;mx+=10}
- const X=v=>pl+(v/xs[xs.length-1])*(W-pl-pr),Y=v=>pt+(1-(v-mn)/(mx-mn))*(H-pt-pb);
- const line=xs.map((x,i)=>`${X(x).toFixed(1)},${Y(ys[i]).toFixed(1)}`).join(" ");
- box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Profil d'altitude"><polygon points="${X(0)},${H-pb} ${line} ${X(xs[xs.length-1])},${H-pb}" fill="#a8551b" fill-opacity=".22"/><polyline points="${line}" fill="none" stroke="#a8551b" stroke-width="2"/><text x="${pl-4}" y="${Y(mx)+4}" text-anchor="end" font-size="11" fill="currentColor">${Math.round(mx)} m</text><text x="${pl-4}" y="${Y(mn)}" text-anchor="end" font-size="11" fill="currentColor">${Math.round(mn)} m</text><text x="${pl}" y="${H-4}" font-size="11" fill="currentColor">0</text><text x="${W-pr}" y="${H-4}" text-anchor="end" font-size="11" fill="currentColor">${fmtD(xs[xs.length-1])}</text><line x1="${pl}" y1="${H-pb}" x2="${W-pr}" y2="${H-pb}" stroke="currentColor" stroke-opacity=".3"/></svg>`;
- const s=stats({pts:xs.map((x,i)=>[0,0,0,ys[i]])});
- info.textContent=`${fmtD(xs[xs.length-1])}, de ${Math.round(ys[0])} m à ${Math.round(ys[ys.length-1])} m, montée ${s.up} m, descente ${s.dn} m.${src==="tgt"?" Relief en ligne droite, pas le chemin réel.":""}`;
+ const X=v=>pl+(v/(L_||1))*(W-pl-pr),Y=v=>pt+(1-(v-mn)/(mx-mn))*(H-pt-pb);
+ const pl_=xs.map((x,i)=>`${X(x).toFixed(1)},${Y(ys[i]).toFixed(1)}`).join(" ");
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Profil d'altitude"><polygon points="${X(0)},${H-pb} ${pl_} ${X(L_)},${H-pb}" fill="#a8551b" fill-opacity=".2"/><polyline points="${pl_}" fill="none" stroke="#a8551b" stroke-width="2.2" stroke-linejoin="round"/><text x="${pl-6}" y="${Y(mx)+4}" text-anchor="end" font-size="11" fill="#5b6b73">${fmtInt(mx)} m</text><text x="${pl-6}" y="${Y(mn)}" text-anchor="end" font-size="11" fill="#5b6b73">${fmtInt(mn)} m</text><text x="${pl}" y="${H-4}" font-size="11" fill="#5b6b73">0</text><text x="${W-pr}" y="${H-4}" text-anchor="end" font-size="11" fill="#5b6b73">${fmtD(L_)}</text><line x1="${pl}" y1="${H-pb}" x2="${W-pr}" y2="${H-pb}" stroke="#13242e" stroke-opacity=".2"/></svg>`;
 }
-const proRO=new ResizeObserver(()=>profile());proRO.observe($("prof"));
-renderTracks();profile();
+function profile(){
+ const tb=$("prof-tgt"),ti=$("prof-tgt-info");
+ if(!tgt){tb.innerHTML="";ti.textContent=""}
+ else if(!pos){tb.innerHTML="";ti.textContent="Active ta position pour voir le relief entre toi et la destination."}
+ else{const a=pos.ll,b=[tgt.lat,tgt.lon],n=120,pts=[];for(let i=0;i<=n;i++){const la=a[0]+(b[0]-a[0])*i/n,lo=a[1]+(b[1]-a[1])*i/n;pts.push([la,lo,0,elev(la,lo)])}drawProf(tb,ti,pts,true)}
+ const t=tracks.find(x=>String(x.id)===$("prof-src").value)||tracks[0];
+ if(t)drawProf($("prof-trk"),$("prof-trk-info"),t.pts,false);
+}
+const proRO=new ResizeObserver(()=>profile());proRO.observe($("prof-tgt"));proRO.observe($("prof-trk"));
 
-/* ---------- hors ligne ---------- */
-const off=t=>{$("offline").textContent=t};
-const N_ASSETS=27;let upd=false;
+/* ---------- hors ligne et installation ---------- */
+const SHELL="sinai-app-v3",TILES="sinai-tuiles-v1",CORE=["./", "index.html", "manifest.webmanifest", "overpass-local.css", "overpass-latin-068c70.woff2", "overpass-latin-ext-b3b944.woff2", "leaflet.css", "leaflet.js", "jspdf.umd.min.js", "icon-192.png", "icon-512.png", "icon-512-maskable.png", "apple-touch-icon.png", "thumb-topo.jpg", "thumb-sat.jpg"],HEAVY=[["topo-r11.jpg", 2795772], ["sat-r11.jpg", 3258921], ["topo-c13.jpg", 3291412], ["sat-c13.jpg", 2922539], ["topo-s13.jpg", 702638], ["sat-s13.jpg", 730780], ["topo-d14.jpg", 3304657], ["topo-k14.jpg", 1253128], ["sat-d14.jpg", 3140227], ["topo-d15nw.jpg", 1661834], ["topo-d15ne.jpg", 1790791], ["topo-d15sw.jpg", 1536955], ["topo-d15se.jpg", 1540269], ["dem-c12.png", 2828504]];
+const TOTAL=HEAVY.reduce((a,h)=>a+h[1],0),MB=b=>Math.max(0,Math.round(b/1048576));
+const UA=navigator.userAgent,isIOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(UA);
+const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const off={state:"check",done:0,err:"",miss:{c:[],h:[]}};let bip=null,dling=false;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();bip=e;renderOff()});
+addEventListener("appinstalled",()=>{bip=null;toast("Appli installée : retrouve « Sinaï » sur l'écran d'accueil.");renderOff()});
+const fname=r=>{const p=decodeURIComponent(new URL(r.url).pathname.split("/").pop());return p||"./"};
+async function offCheck(){
+ if(!("caches" in window)||!("serviceWorker" in navigator)){off.state="nosupport";renderOff();return off.state}
+ try{
+  const [s,t]=await Promise.all([caches.open(SHELL),caches.open(TILES)]);
+  const sn=new Set((await s.keys()).map(fname)),tn=new Set((await t.keys()).map(fname));
+  off.miss={c:CORE.filter(f=>!sn.has(f)),h:HEAVY.filter(h=>!tn.has(h[0]))};
+  off.done=TOTAL-off.miss.h.reduce((a,h)=>a+h[1],0);
+  off.state=!off.miss.c.length&&!off.miss.h.length?"ready":(dling?"dl":"todo");
+ }catch{off.state="nosupport"}
+ renderOff();return off.state;
+}
+async function offDownload(){
+ if(dling||off.state==="ready"||off.state==="nosupport")return;
+ dling=true;off.state="dl";off.err="";renderOff();
+ try{
+  const s=await caches.open(SHELL),t=await caches.open(TILES);
+  for(const f of off.miss.c){const r=await fetch(f,{cache:"no-cache"});if(!r.ok)throw new Error(f);await s.put(f,r)}
+  for(const [f,n] of off.miss.h){const r=await fetch(f,{cache:"no-cache"});if(!r.ok)throw new Error(f);await t.put(f,r);off.done+=n;renderOff()}
+  try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch{}
+ }catch{off.err=navigator.onLine?"Téléchargement interrompu. Réessaie, de préférence en wifi.":"Pas de réseau : réessaie une fois connecté (wifi conseillé)."}
+ dling=false;await offCheck();
+ if(off.state==="ready")toast("Carte prête : elle marche maintenant sans réseau.");
+}
+function installHtml(){
+ if(standalone())return '<p class="okline">✓ Appli installée sur ce téléphone.</p>';
+ if(bip)return '<div class="stack"><button class="btn main block" type="button" data-install>Installer l\'appli</button></div>';
+ if(isIOS)return `<ol class="how"><li>Dans <b>Safari</b>, touche ${ICON.share} <b>Partager</b>.</li><li>Choisis <b>« Sur l'écran d'accueil »</b>, puis <b>Ajouter</b>.</li><li>Ouvre <b>Sinaï</b> depuis l'écran d'accueil.</li></ol><p class="note">Lien ouvert dans WhatsApp ? Ouvre-le d'abord dans Safari.</p>`;
+ if(isAndroid)return '<ol class="how"><li>Touche le menu <b>⋮</b> de Chrome.</li><li>Choisis <b>« Installer l\'application »</b> (ou « Ajouter à l\'écran d\'accueil »).</li></ol><p class="note">Lien ouvert dans WhatsApp ? Touche ⋮ puis « Ouvrir dans Chrome ».</p>';
+ return '<p class="note">Sur ordinateur, l\'installation n\'est pas utile : envoie plutôt le lien sur ton téléphone.</p>';
+}
+function renderOff(){
+ const st=off.state,inst=standalone(),pct=Math.min(100,Math.round(off.done/TOTAL*100)),iosWeb=isIOS&&!inst;
+ let cls,ic,txt;
+ if(st==="ready"){cls="ok";ic="✓";txt="Hors ligne"}
+ else if(st==="dl"){cls="dl";ic="↓";txt=`Hors ligne ${pct} %`}
+ else if(st==="nosupport"){cls="err";ic="!";txt="Pas de hors ligne"}
+ else if(st==="check"){cls="";ic="…";txt="Vérification"}
+ else if(iosWeb){cls="todo";ic="+";txt="Installer l'appli"}
+ else{cls="todo";ic="↓";txt=off.err?"Reprendre":`Hors ligne : ${MB(TOTAL-off.done)} Mo`}
+ const p=$("net");p.className="pill "+cls;p.innerHTML=`<span class="ic">${ic}</span>${txt}`;
+ p.setAttribute("aria-label",st==="ready"?"Carte disponible hors ligne":"Installer et télécharger la carte pour le hors ligne");
+ $("tab-badge").hidden=st==="ready"||st==="check";
+ const status=st==="ready"?"La carte est enregistrée sur ce téléphone : elle marche sans réseau, même en mode avion."
+  :st==="dl"?`Téléchargement : ${MB(off.done)} sur ${MB(TOTAL)} Mo. Garde l'appli ouverte.`
+  :st==="nosupport"?"Ce navigateur ne garde pas la carte hors ligne : ouvre le lien dans Safari (iPhone) ou Chrome (Android)."
+  :st==="check"?"Vérification…"
+  :iosWeb?"Après l'installation, ouvre l'appli depuis l'écran d'accueil : le téléchargement démarre tout seul."
+  :off.err||`À faire avant de partir, en wifi : ${MB(TOTAL)} Mo.`;
+ for(const id of ["off-status","w-status"])$(id).textContent=status;
+ for(const id of ["off-bar","w-bar"]){$(id).hidden=!(st==="dl"||(st==="todo"&&off.done>0));$(id).firstElementChild.style.width=pct+"%"}
+ for(const id of ["off-go","w-go"]){const b=$(id);b.hidden=st!=="todo";b.textContent=iosWeb?"Télécharger quand même dans Safari":off.err?"Réessayer":`Télécharger la carte (${MB(TOTAL-off.done)} Mo)`;b.classList.toggle("main",!iosWeb)}
+ const ih=installHtml();if($("off-install").dataset.h!==ih){$("off-install").innerHTML=ih;$("off-install").dataset.h=ih}if($("w-install").dataset.h!==ih){$("w-install").innerHTML=ih;$("w-install").dataset.h=ih}
+}
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-install]");if(!b||!bip)return;
+ bip.prompt();try{await bip.userChoice}catch{}bip=null;renderOff();
+});
+$("off-go").onclick=offDownload;$("w-go").onclick=offDownload;
+async function shareLink(){
+ const url=location.origin+location.pathname+"?installer";
+ const text="La carte du Sinaï pour le voyage, qui marche sans réseau. Avant de partir, en wifi : ouvre le lien, installe l'appli sur l'écran d'accueil, ouvre-la une fois et attends « Hors ligne ✓ ».";
+ if(navigator.share){try{await navigator.share({title:"Carte du Sinaï Sud",text,url});return}catch(e){if(e&&e.name==="AbortError")return}}
+ try{await navigator.clipboard.writeText(text+"\n"+url);toast("Message et lien copiés : colle-les dans WhatsApp.")}catch{toast(url,null,null,10000)}
+}
+$("share-link").onclick=shareLink;$("w-share").onclick=shareLink;
+function showWelcome(){renderOff();$("welcome").hidden=false;setTimeout(()=>$("w-ok").focus(),50)}
+function closeWelcome(){$("welcome").hidden=true;LS.set("sinai-accueil-vu",1)}
+$("w-ok").onclick=closeWelcome;
+$("welcome").addEventListener("click",e=>{if(e.target.id==="welcome")closeWelcome()});
+$("net").onclick=()=>{
+ if(isIOS&&!standalone()&&off.state!=="ready"){showWelcome();return}
+ if(off.state==="todo")offDownload();
+ openTab("plus","half");
+};
+$("credit").onclick=()=>{openTab("plus","full");setTimeout(()=>$("attr").scrollIntoView({block:"center"}),300)};
 if("serviceWorker" in navigator){
- const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadCtl){upd=true;off("Nouvelle version de la carte installée : ferme et rouvre l'appli (ou recharge la page) pour l'utiliser.")}});
- navigator.serviceWorker.register("sw.js").catch(()=>off("Mode hors ligne indisponible dans ce navigateur."));
- caches.keys().then(ks=>ks.filter(k=>k.startsWith("sinai-")&&k!=="sinai-v2").forEach(k=>caches.delete(k))).catch(()=>{});
- const check=async()=>{try{const c=await caches.open("sinai-v2");const n=(await c.keys()).length;if(n>=N_ASSETS){if(!upd)off("Carte enregistrée : elle marche sans réseau.");return}off("Enregistrement de la carte pour le hors ligne (≈ 34 Mo, de préférence en wifi)…")}catch{off("Mode hors ligne indisponible dans ce navigateur.");return}setTimeout(check,2000)};
- check();
-}else off("Mode hors ligne indisponible dans ce navigateur.");
+ const had=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had)toast("Nouvelle version de la carte installée.","Recharger",()=>location.reload(),0)});
+ navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+addEventListener("online",renderOff);addEventListener("offline",renderOff);
+
+/* ---------- démarrage ---------- */
+fillTargets();
+{const sv=LS.get("sinai-cible",null);if(sv&&sv.k){if(sv.k==="pin")pinTarget(sv.lat,sv.lon);setTarget(sv.k)}}
+renderTracks();recUI();fabState();showPane(tab);setSheet("closed");drawNav();
+const conn=navigator.connection,metered=!!(conn&&(conn.saveData||conn.type==="cellular"));
+offCheck().then(s=>{if(s==="todo"&&!(isIOS&&!standalone())&&!metered)offDownload();if(navigator.serviceWorker&&navigator.serviceWorker.controller)caches.keys().then(ks=>ks.filter(k=>k.startsWith("sinai-")&&k!==SHELL&&k!==TILES).forEach(k=>caches.delete(k))).catch(()=>{})});
+const act=qs.get("action");
+if(act==="gps"){follow=true;gpsStart()}
+else if(act==="rec")startRec();
+else if(act==="aller")openTab("aller","half");
+else if(qs.has("installer")||(!standalone()&&!LS.get("sinai-accueil-vu",0)))showWelcome();
+if(act||qs.has("installer"))history.replaceState(null,"",location.pathname);
 }
 </script>
 </body>

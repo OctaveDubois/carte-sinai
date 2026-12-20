@@ -6,8 +6,11 @@ chaque fichier envoyé sur GitHub est remis en ligne automatiquement en une minu
 Sur chaque téléphone (en wifi, avant le départ) :
 - iPhone : ouvrir l'adresse dans Safari > bouton Partager > "Sur l'écran d'accueil".
 - Android : ouvrir l'adresse dans Chrome > menu ⋮ > "Installer l'application" (ou "Ajouter à l'écran d'accueil").
-- Ouvrir l'appli et attendre le message "Carte enregistrée : elle marche sans réseau" (environ 34 Mo).
+- Ouvrir l'appli depuis l'écran d'accueil et attendre la pastille verte "Hors ligne" en haut (environ 30 Mo).
+- La fenêtre d'accueil et l'onglet "Plus" guident pas à pas ; "Envoyer le lien aux amis" prépare le message WhatsApp.
 - Si l'appli était déjà installée : l'ouvrir deux fois en wifi pour récupérer la nouvelle version.
+
+Raccourcis (appui long sur l'icône de l'appli, Android) : Ma position, Enregistrer, Aller vers.
 
 Sur place, sans réseau :
 - "Me localiser" : position et altitude. Fréquence du GPS réglable (en continu, toutes les 30 s ou toutes les 2 min pour économiser la batterie).

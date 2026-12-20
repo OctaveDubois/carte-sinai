@@ -1,11 +1,31 @@
-const CACHE='sinai-v2';
-const ASSETS=["./", "index.html", "manifest.webmanifest", "apple-touch-icon.png", "dem-c12.png", "icon-192.png", "icon-512-maskable.png", "icon-512.png", "jspdf.umd.min.js", "leaflet.css", "leaflet.js", "overpass-latin-068c70.woff2", "overpass-latin-ext-b3b944.woff2", "overpass-local.css", "sat-c13.jpg", "sat-d14.jpg", "sat-r11.jpg", "sat-s13.jpg", "topo-c13.jpg", "topo-d14.jpg", "topo-d15ne.jpg", "topo-d15nw.jpg", "topo-d15se.jpg", "topo-d15sw.jpg", "topo-k14.jpg", "topo-r11.jpg", "topo-s13.jpg"];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+const SHELL='sinai-app-v3',TILES='sinai-tuiles-v1';
+const CORE=["./", "index.html", "manifest.webmanifest", "overpass-local.css", "overpass-latin-068c70.woff2", "overpass-latin-ext-b3b944.woff2", "leaflet.css", "leaflet.js", "jspdf.umd.min.js", "icon-192.png", "icon-512.png", "icon-512-maskable.png", "apple-touch-icon.png", "thumb-topo.jpg", "thumb-sat.jpg"];
+const HEAVY=["topo-r11.jpg", "sat-r11.jpg", "topo-c13.jpg", "sat-c13.jpg", "topo-s13.jpg", "sat-s13.jpg", "topo-d14.jpg", "topo-k14.jpg", "sat-d14.jpg", "topo-d15nw.jpg", "topo-d15ne.jpg", "topo-d15sw.jpg", "topo-d15se.jpg", "dem-c12.png"];
+const fname=u=>decodeURIComponent(new URL(u).pathname.split('/').pop());
+self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{
+  const t=await caches.open(TILES);
+  for(const k of await caches.keys()){
+    if(k===SHELL||k===TILES)continue;
+    const c=await caches.open(k);
+    for(const r of await c.keys()){if(HEAVY.includes(fname(r.url))&&!(await t.match(r))){const res=await c.match(r);if(res)await t.put(r,res)}}
+    await caches.delete(k);
+  }
+  for(const r of await t.keys())if(!HEAVY.includes(fname(r.url)))await t.delete(r);
+  await self.clients.claim();
+})())});
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
-  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(res=>{
-    if(res.ok&&new URL(e.request.url).origin===location.origin){const cp=res.clone();caches.open(CACHE).then(c=>c.put(e.request,cp))}
-    return res;
-  }).catch(()=>caches.match('index.html'))));
+  const u=new URL(e.request.url);if(u.origin!==location.origin)return;
+  e.respondWith((async()=>{
+    const hit=await caches.match(e.request,{ignoreSearch:true});if(hit)return hit;
+    try{
+      const res=await fetch(e.request);
+      if(res.ok){const c=await caches.open(HEAVY.includes(fname(u.href))?TILES:SHELL);c.put(e.request,res.clone())}
+      return res;
+    }catch(err){
+      if(e.request.mode==='navigate'){const r=await caches.match('index.html',{ignoreSearch:true})||await caches.match('./');if(r)return r}
+      throw err;
+    }
+  })());
 });
