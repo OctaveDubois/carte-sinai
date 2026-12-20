@@ -1,17 +1,20 @@
 Carte du Sinaï Sud - version installable et hors ligne
 
-1. Mettre ces fichiers en ligne (une seule fois), par exemple avec GitHub Pages :
-   - Créer un dépôt public sur github.com (ex. carte-sinai).
-   - "Add file" > "Upload files" : glisser TOUT le contenu de ce dossier (tous les fichiers), puis "Commit changes".
-   - Settings > Pages > Source : "Deploy from a branch", branche main, dossier / (root) > Save.
-   - Après 1 à 2 minutes, l'adresse est https://<ton-compte>.github.io/carte-sinai/
+Adresse : https://carte-sinai.vercel.app (mise en ligne par Vercel depuis le dépôt GitHub OctaveDubois/carte-sinai :
+chaque fichier envoyé sur GitHub est remis en ligne automatiquement en une minute environ).
 
-2. Sur chaque téléphone (en wifi, avant le départ) :
-   - iPhone : ouvrir l'adresse dans Safari > bouton Partager > "Sur l'écran d'accueil".
-   - Android : ouvrir l'adresse dans Chrome > menu ⋮ > "Installer l'application" (ou "Ajouter à l'écran d'accueil").
-   - Ouvrir l'appli une fois et attendre le message "Carte enregistrée : elle marche sans réseau" (environ 22 Mo).
+Sur chaque téléphone (en wifi, avant le départ) :
+- iPhone : ouvrir l'adresse dans Safari > bouton Partager > "Sur l'écran d'accueil".
+- Android : ouvrir l'adresse dans Chrome > menu ⋮ > "Installer l'application" (ou "Ajouter à l'écran d'accueil").
+- Ouvrir l'appli et attendre le message "Carte enregistrée : elle marche sans réseau" (environ 34 Mo).
+- Si l'appli était déjà installée : l'ouvrir deux fois en wifi pour récupérer la nouvelle version.
 
-3. Sur place : l'appli s'ouvre sans réseau. Le bouton GPS montre ta position (le GPS marche sans réseau).
+Sur place, sans réseau :
+- "Me localiser" : position et altitude. Fréquence du GPS réglable (en continu, toutes les 30 s ou toutes les 2 min pour économiser la batterie).
+- "Aller vers un point" : distance, direction et flèche qui suit la boussole du téléphone.
+- "Mes traces" : enregistrer le chemin parcouru (appli ouverte, écran allumé), export et import GPX.
+- "Profil d'altitude" : relief d'une trace ou entre ta position et la cible.
 
 Attention : l'adresse est publique (toute personne qui l'a peut ouvrir la carte).
-Fonds : OpenTopoMap (CC-BY-SA), données OpenStreetMap et SRTM ; satellite : Sentinel-2 cloudless 2023 par EOX (CC BY-NC-SA 4.0).
+Fonds : OpenTopoMap (CC-BY-SA), données OpenStreetMap et SRTM ; satellite : Sentinel-2 cloudless 2023 par EOX (CC BY-NC-SA 4.0) ;
+altitudes : Terrain Tiles (Mapzen / AWS Open Data, d'après SRTM).

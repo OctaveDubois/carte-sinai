@@ -38,7 +38,20 @@ header p{margin:0;color:var(--mute);font-size:15px}
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
-#map{background:var(--sea);min-height:0}
+.mapwrap{position:relative;min-height:0}#map{background:var(--sea);height:100%}
+#hud{position:absolute;left:10px;right:10px;bottom:28px;z-index:1000;display:grid;gap:6px;pointer-events:none}
+#hud[hidden],#hud>div[hidden]{display:none!important}
+#hud>div{pointer-events:auto;background:rgba(255,255,255,.96);color:#13242e;border-radius:12px;padding:8px 12px;box-shadow:0 2px 10px #0004;display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.3}
+#hud b{display:block;font-size:15px}#hud small{display:block;color:#566770;font-size:12px}
+.arrow{width:40px;height:40px;flex:none;transition:transform .3s}
+.recdot{width:12px;height:12px;border-radius:50%;background:#e8341c;flex:none}.paused .recdot{background:#999}
+.trk{border:1px solid var(--rule);border-radius:8px;padding:8px 10px;margin-top:8px;font-size:14px}
+.trk .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.trk .acts .btn{min-height:36px;padding:4px 10px}
+.row3 .btn{text-align:center}
+#gps-status{white-space:pre-line}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+#prof svg{display:block;width:100%;height:150px}
+.leaflet-popup-content .go{margin-top:6px;border:0;background:#d6127e;color:#fff;border-radius:6px;padding:6px 10px;font:700 13px Overpass,sans-serif;cursor:pointer}
 aside{background:var(--panel);border-left:1px solid var(--rule);overflow:auto;padding:16px 18px 24px}
 aside section{padding:14px 0;border-bottom:1px solid var(--rule)}
 aside section:first-child{padding-top:0}
@@ -76,10 +89,10 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:8px 0 4px}
 .leaflet-popup-content .when{color:#d6127e;font-weight:700}
 .leaflet-popup-content p{margin:6px 0}
 .leaflet-popup-content .ll{color:#566770;font-size:13px}
-@media(max-width:820px){body{display:block;height:auto}main{display:block}#map{height:64vh}aside{border-left:0;border-top:1px solid var(--rule)}}
+@media(max-width:820px){body{display:block;height:auto}main{display:block}.mapwrap{height:64vh}aside{border-left:0;border-top:1px solid var(--rule)}}
 </style>
 <main>
-<div id="map" role="application" aria-label="Carte du Sinaï Sud"></div>
+<div class="mapwrap"><div id="map" role="application" aria-label="Carte du Sinaï Sud"></div><div id="hud"><div id="hud-nav" hidden></div><div id="hud-rec" hidden></div></div></div>
 <aside>
 <section>
 <h2>Fond de carte</h2>
@@ -103,14 +116,45 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:8px 0 4px}
 </div>
 </section>
 <section>
+<h2>Ma position</h2>
+<button class="btn main" id="gps" style="width:100%">Me localiser (GPS)</button>
+<label class="f" for="gps-freq">Fréquence du GPS</label>
+<select class="in" id="gps-freq"><option value="cont">En continu (le plus précis)</option><option value="30">Toutes les 30 s (économie de batterie)</option><option value="120">Toutes les 2 min (grosse économie)</option></select>
+<p id="gps-status" class="note"></p>
+</section>
+<section>
+<h2>Aller vers un point</h2>
+<label class="f" for="target">Cible</label>
+<select class="in" id="target"></select>
+<p id="nav-info" class="note">Choisis une cible, ou touche un repère sur la carte puis « Viser ce point ».</p>
+</section>
+<section>
+<h2>Mes traces</h2>
+<div class="row3">
+<button class="btn main" id="rec-start">Enregistrer</button>
+<button class="btn" id="rec-pause" disabled>Pause</button>
+<button class="btn" id="rec-stop" disabled>Terminer</button>
+</div>
+<label class="opt"><input type="checkbox" id="keep-awake" checked> Garder l'écran allumé pendant l'enregistrement</label>
+<p class="note">La trace s'enregistre tant que l'appli est ouverte à l'écran : un téléphone verrouillé met l'appli en pause.</p>
+<div id="tracks"></div>
+<label class="f" for="gpx-in">Importer un fichier GPX (trace d'une autre appli)</label>
+<input class="in" type="file" id="gpx-in" accept=".gpx,application/gpx+xml">
+<p id="trk-status" class="note"></p>
+</section>
+<section>
+<h2>Profil d'altitude</h2>
+<select class="in" id="prof-src"></select>
+<div id="prof"></div>
+<p id="prof-info" class="note"></p>
+</section>
+<section>
 <h2>Les étapes</h2>
 <ol class="st" id="steps"></ol>
 </section>
 <section>
-<h2>Ma position et coordonnées</h2>
-<button class="btn main" id="gps" style="width:100%">Me localiser (GPS)</button>
-<p id="gps-status" class="note"></p>
-<div class="coord" id="coord"><span>Touche la carte pour lire un point.</span></div>
+<h2>Lire un point</h2>
+<div class="coord" id="coord"><span>Touche la carte pour lire ses coordonnées et son altitude.</span></div>
 </section>
 <section>
 <h2>Exporter en PDF</h2>
@@ -125,7 +169,7 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:8px 0 4px}
 <p id="exp-status">Préparation de l'export…</p>
 </section>
 <p id="offline" class="note">Préparation du mode hors ligne…</p>
-<div class="attr">Fonds : <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA), données © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, SRTM · satellite : <a href="https://s2maps.eu">Sentinel-2 cloudless 2023</a> par EOX (données Copernicus modifiées, CC BY-NC-SA 4.0). Points d'après OpenStreetMap ; les tracés de transfert sont à vol d'oiseau.</div>
+<div class="attr">Fonds : <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA), données © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, SRTM · satellite : <a href="https://s2maps.eu">Sentinel-2 cloudless 2023</a> par EOX (données Copernicus modifiées, CC BY-NC-SA 4.0). Altitudes : Terrain Tiles (Mapzen / AWS Open Data, d'après SRTM), précision de l'ordre de 10 à 30 m. Points d'après OpenStreetMap ; les tracés de transfert sont à vol d'oiseau.</div>
 </aside>
 </main>
 
@@ -141,7 +185,12 @@ const M=[
  {f:"topo-s13.jpg",l:"topo",z:11,b:[[27.683528,34.145508],[28.07198,34.453125]]},
  {f:"sat-s13.jpg",l:"sat",z:11,b:[[27.683528,34.145508],[28.07198,34.453125]]},
  {f:"topo-d14.jpg",l:"topo",z:13,b:[[28.671311,34.189453],[28.960089,34.519043]]},
- {f:"topo-k14.jpg",l:"topo",z:13,b:[[28.516969,33.859863],[28.72913,34.013672]]}
+ {f:"topo-k14.jpg",l:"topo",z:13,b:[[28.516969,33.859863],[28.72913,34.013672]]},
+ {f:"sat-d14.jpg",l:"sat",z:13,b:[[28.671311, 34.189453], [28.960089, 34.519043]]},
+ {f:"topo-d15nw.jpg",l:"topo",z:14,b:[[28.8158, 34.211426], [28.931247, 34.354248]]},
+ {f:"topo-d15ne.jpg",l:"topo",z:14,b:[[28.8158, 34.343262], [28.931247, 34.475098]]},
+ {f:"topo-d15sw.jpg",l:"topo",z:14,b:[[28.719496, 34.211426], [28.825425, 34.354248]]},
+ {f:"topo-d15se.jpg",l:"topo",z:14,b:[[28.719496, 34.343262], [28.825425, 34.475098]]}
 ];
 const ETAPES=[
  {n:1,lat:27.97948,lon:34.39457,name:"Aéroport de Sharm",when:"dim. 27/12, 4 h",text:"Visa et change au même guichet, puis minibus de Moussa (7 pers.). Trois amis arrivent plus tard.",lz:10},
@@ -186,7 +235,7 @@ const $=id=>document.getElementById(id);
 const fr=(v,d=4)=>v.toFixed(d).replace(".",",");
 let curTitle=VIEWS.sinai.t;
 
-const map=L.map("map",{zoomSnap:0.25,minZoom:7.5,maxZoom:16,attributionControl:false,maxBounds:[[26.9,31.8],[30.4,35.9]],maxBoundsViscosity:0.7});
+const map=L.map("map",{zoomSnap:0.25,minZoom:7.5,maxZoom:17,attributionControl:false,maxBounds:[[26.9,31.8],[30.4,35.9]],maxBoundsViscosity:0.7});
 map.createPane("base").style.zIndex=200;
 L.control.scale({imperial:false,position:"bottomleft"}).addTo(map);
 map.fitBounds(VIEWS.sinai.b);
@@ -207,7 +256,7 @@ function zc(){const z=map.getZoom(),c=map.getContainer();[9,10,11,12,13].forEach
 map.on("moveend zoomend",refresh);map.on("zoomend",zc);
 refresh();zc();
 
-const pop=(p,col)=>`<strong>${p.name}</strong>${p.when?`<br><span class="when">${p.when}</span>`:""}<p>${p.text}</p><span class="ll">${fr(p.lat)}° N, ${fr(p.lon)}° E</span>`;
+const pop=(p,col)=>`<strong>${p.name}</strong>${p.when?`<br><span class="when">${p.when}</span>`:""}<p>${p.text}</p><span class="ll">${fr(p.lat)}° N, ${fr(p.lon)}° E<span class="palt"></span></span><br><button class="go" data-ll="${p.lat},${p.lon}">Viser ce point</button>`;
 const gE=L.layerGroup().addTo(map),gR=L.layerGroup().addTo(map),gD=L.layerGroup().addTo(map),gT=L.layerGroup().addTo(map);
 LINES.forEach(l=>L.polyline(l,{color:"#d6127e",weight:2.5,dashArray:"6 6",interactive:false}).addTo(gT));
 const dot=(p,fill,g)=>L.circleMarker([p.lat,p.lon],{radius:6,color:"#fff",weight:2,fillColor:fill,fillOpacity:1}).bindPopup(pop(p)).bindTooltip(p.name,{permanent:true,direction:"right",offset:[8,0],className:"lbl lz"+p.lz}).addTo(g);
@@ -227,7 +276,7 @@ document.querySelectorAll("[data-v]").forEach(b=>b.addEventListener("click",()=>
 
 map.on("click",e=>{
  const la=e.latlng.lat,lo=e.latlng.lng,txt=`${la.toFixed(5)}, ${lo.toFixed(5)}`;
- $("coord").innerHTML=`<code>${fr(la,5)}° N, ${fr(lo,5)}° E</code><button class="btn" id="copy">Copier</button>`;
+ const ea=elev(la,lo);$("coord").innerHTML=`<code>${fr(la,5)}° N, ${fr(lo,5)}° E${ea!=null?` (altitude ${Math.round(ea)} m)`:""}</code><button class="btn" id="copy">Copier</button>`;
  $("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(txt);$("copy").textContent="Copié"}catch{$("copy").textContent="Copie impossible"}});
 });
 
@@ -253,6 +302,7 @@ async function render(){
  const pt=ll=>{const p=map.latLngToContainerPoint(ll);return [p.x*k,p.y*k]};
  const lbl=(x,y,t,col,sz=13)=>{g.font=`700 ${sz*k}px Overpass, sans-serif`;g.textBaseline="middle";g.lineJoin="round";g.lineWidth=3.5*k;g.strokeStyle="rgba(255,255,255,.95)";g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)};
  const circ=(x,y,r,fill)=>{g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=fill;g.fill();g.lineWidth=2*k;g.strokeStyle="#fff";g.stroke()};
+ for(const t of tracks){if(!t.show||t.pts.length<2)continue;g.save();g.strokeStyle=t.imp?"#2a7de1":"#ff6a00";g.lineWidth=4*k;g.lineJoin="round";g.beginPath();t.pts.forEach((p,i)=>{const [x,y]=pt([p[0],p[1]]);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.restore()}
  if(on("lay-transferts")){g.save();g.strokeStyle="#d6127e";g.lineWidth=2.5*k;g.setLineDash([6*k,6*k]);for(const l of LINES){g.beginPath();l.forEach((ll,i)=>{const [x,y]=pt(ll);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}g.restore()}
  const pts=(arr,col)=>arr.forEach(p=>{if(!vb.contains([p.lat,p.lon]))return;const [x,y]=pt([p.lat,p.lon]);circ(x,y,6*k,col);if(z>=p.lz)lbl(x+10*k,y,p.name,"#13242e")});
  if(on("lay-decouvrir"))pts(DECOUVRIR,"#13242e");
@@ -322,31 +372,206 @@ $("exp-all").addEventListener("click",async()=>{
 dl={save:async({filename,data})=>{const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);return {status:"saved"}}};
 busy(false);st("");
 
+/* ---------- altitude hors ligne ---------- */
+var DEM={f:"dem-c12.png",tz:12,x0:2432,y0:1703,w:2304,h:1792};
+var demData=null;
+const demReady=load(DEM.f).then(im=>{const c=document.createElement("canvas");c.width=DEM.w;c.height=DEM.h;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(im,0,0);demData=g.getImageData(0,0,DEM.w,DEM.h).data;nav();profile()}).catch(()=>{});
+function elev(lat,lon){
+ if(!demData)return null;
+ const n=2**DEM.tz*256,lr=lat*Math.PI/180;
+ const x=(lon+180)/360*n-DEM.x0*256,y=(1-Math.log(Math.tan(lr)+1/Math.cos(lr))/Math.PI)/2*n-DEM.y0*256;
+ if(x<0||y<0||x>=DEM.w-1||y>=DEM.h-1)return null;
+ const x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0;
+ const v=(X,Y)=>{const i=(Y*DEM.w+X)*4;return demData[i]*256+demData[i+1]+demData[i+2]/256-32768};
+ return v(x0,y0)*(1-fx)*(1-fy)+v(x0+1,y0)*fx*(1-fy)+v(x0,y0+1)*(1-fx)*fy+v(x0+1,y0+1)*fx*fy;
+}
+
+/* ---------- outils ---------- */
+const rad=d=>d*Math.PI/180,deg=r=>r*180/Math.PI;
+function dist(a,b){const dLa=rad(b[0]-a[0]),dLo=rad(b[1]-a[1]);const q=Math.sin(dLa/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLo/2)**2;return 2*6371000*Math.asin(Math.sqrt(q))}
+function bearing(a,b){const y=Math.sin(rad(b[1]-a[1]))*Math.cos(rad(b[0])),x=Math.cos(rad(a[0]))*Math.sin(rad(b[0]))-Math.sin(rad(a[0]))*Math.cos(rad(b[0]))*Math.cos(rad(b[1]-a[1]));return (deg(Math.atan2(y,x))+360)%360}
+const DIRS=["nord","nord-est","est","sud-est","sud","sud-ouest","ouest","nord-ouest"];
+const dirName=b=>DIRS[Math.round(b/45)%8];
+const fmtD=m=>m<1000?`${Math.round(m)} m`:`${(m/1000).toFixed(m<10000?1:0).replace(".",",")} km`;
+const fmtDur=ms=>{const m=Math.round(ms/60000);return m<60?`${m} min`:`${Math.floor(m/60)} h ${String(m%60).padStart(2,"0")}`};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hudVis=()=>{$("hud").hidden=$("hud-nav").hidden&&$("hud-rec").hidden};
+
 /* ---------- GPS ---------- */
 const showMap=()=>{if(innerWidth<=820)map.getContainer().scrollIntoView({behavior:"smooth",block:"start"})};
 const GpsCtl=L.Control.extend({options:{position:"topleft"},onAdd(){const b=L.DomUtil.create("button","gpsbtn");b.type="button";b.title="Me localiser";b.setAttribute("aria-label","Me localiser");b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2"/></svg>';L.DomEvent.disableClickPropagation(b);L.DomEvent.on(b,"click",()=>$("gps").click());return b}});
 new GpsCtl().addTo(map);
-let watch=null,me=null,acc=null,first=true;
+let gpsOn=false,watch=null,timer=null,me=null,acc=null,first=true,pos=null;
 const gs=t=>{$("gps-status").textContent=t};
+function onPos(p){
+ const ll=[p.coords.latitude,p.coords.longitude],r=p.coords.accuracy;pos={ll,r};
+ if(!me){acc=L.circle(ll,{radius:r,color:"#1a73e8",weight:1,fillOpacity:.12,interactive:false}).addTo(map);me=L.circleMarker(ll,{radius:8,color:"#fff",weight:3,fillColor:"#1a73e8",fillOpacity:1}).addTo(map)}
+ else{me.setLatLng(ll);acc.setLatLng(ll).setRadius(r)}
+ if(first){map.setView(ll,Math.max(map.getZoom(),12));first=false}
+ const e=elev(ll[0],ll[1]),alt=e!=null?Math.round(e):(p.coords.altitude!=null?Math.round(p.coords.altitude):null);
+ const mode=$("gps-freq").value,when=mode==="cont"?"":` Prochaine mise à jour dans ${mode==="30"?"30 s":"2 min"}.`;
+ gs(`${fr(ll[0],5)}° N, ${fr(ll[1],5)}° E (± ${Math.round(r)} m)${alt!=null?`\nAltitude ≈ ${alt} m.`:""}${when}`);
+ rec(p);nav();
+}
+function onErr(e){gs(e.code===1?"Localisation refusée : autorise-la dans les réglages du téléphone.":"Position introuvable pour l'instant ; réessaie à découvert.")}
+function startGps(){
+ const mode=$("gps-freq").value,opt={enableHighAccuracy:true,maximumAge:5000,timeout:30000};
+ if(mode==="cont")watch=navigator.geolocation.watchPosition(onPos,onErr,opt);
+ else{const get=()=>navigator.geolocation.getCurrentPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:0,timeout:30000});get();timer=setInterval(get,+mode*1000)}
+}
+function stopGps(){if(watch!==null)navigator.geolocation.clearWatch(watch);if(timer)clearInterval(timer);watch=timer=null}
+function gpsStart(){
+ if(gpsOn)return true;
+ if(!("geolocation" in navigator)){gs("Pas de GPS disponible sur cet appareil.");return false}
+ askCompass();gpsOn=true;first=true;showMap();gs("Recherche de la position… (le GPS marche sans réseau)");$("gps").textContent="Arrêter la localisation";startGps();return true;
+}
 $("gps").addEventListener("click",()=>{
- if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null;me&&map.removeLayer(me);acc&&map.removeLayer(acc);me=acc=null;$("gps").textContent="Me localiser (GPS)";gs("");return}
- if(!("geolocation" in navigator)){gs("Pas de GPS disponible sur cet appareil.");return}
- first=true;showMap();gs("Recherche de la position… (le GPS marche sans réseau)");$("gps").textContent="Arrêter la localisation";
- watch=navigator.geolocation.watchPosition(p=>{
-  const ll=[p.coords.latitude,p.coords.longitude],r=p.coords.accuracy;
-  if(!me){acc=L.circle(ll,{radius:r,color:"#1a73e8",weight:1,fillOpacity:.12,interactive:false}).addTo(map);me=L.circleMarker(ll,{radius:8,color:"#fff",weight:3,fillColor:"#1a73e8",fillOpacity:1}).addTo(map)}
-  else{me.setLatLng(ll);acc.setLatLng(ll).setRadius(r)}
-  if(first){map.setView(ll,Math.max(map.getZoom(),12));first=false}
-  gs(`${fr(ll[0],5)}° N, ${fr(ll[1],5)}° E · précision ± ${Math.round(r)} m`);
- },e=>{gs(e.code===1?"Localisation refusée : autorise-la dans les réglages du téléphone.":"Position introuvable pour l'instant ; réessaie à découvert.")},{enableHighAccuracy:true,maximumAge:5000,timeout:30000});
+ if(!gpsOn){gpsStart();return}
+ gpsOn=false;stopGps();me&&map.removeLayer(me);acc&&map.removeLayer(acc);me=acc=null;pos=null;$("gps").textContent="Me localiser (GPS)";gs(cur?"Enregistrement en pause tant que le GPS est arrêté.":"");nav();
 });
+$("gps-freq").addEventListener("change",()=>{if(gpsOn){stopGps();startGps()}});
+
+/* ---------- boussole ---------- */
+let heading=null,compassAsked=false;
+function onOri(e){let h=null;if(typeof e.webkitCompassHeading==="number")h=e.webkitCompassHeading;else if(e.absolute&&typeof e.alpha==="number")h=360-e.alpha;if(h==null)return;const so=(screen.orientation&&screen.orientation.angle)||0;heading=(h+so+360)%360;nav()}
+async function askCompass(){
+ if(compassAsked)return;compassAsked=true;
+ try{if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function")await DeviceOrientationEvent.requestPermission()}catch{}
+ addEventListener("deviceorientationabsolute",onOri,true);addEventListener("deviceorientation",onOri,true);
+}
+
+/* ---------- aller vers un point ---------- */
+const TARGETS=[...ETAPES.map(e=>({k:"e"+e.n,name:`${e.n}. ${e.name}`,lat:e.lat,lon:e.lon})),...RANDO.map((p,i)=>({k:"r"+i,name:p.name,lat:p.lat,lon:p.lon})),...DECOUVRIR.map((p,i)=>({k:"d"+i,name:p.name,lat:p.lat,lon:p.lon}))];
+$("target").innerHTML='<option value="">Aucune cible</option>'+TARGETS.map(t=>`<option value="${t.k}">${esc(t.name)}</option>`).join("");
+let tgt=null,tline=null,navRaf=0;
+function setTarget(k){$("target").value=k;tgt=TARGETS.find(t=>t.k===k)||null;nav();profile()}
+$("target").addEventListener("change",()=>setTarget($("target").value));
+map.on("popupopen",ev=>{const b=ev.popup.getElement().querySelector(".go");if(!b)return;const sp=ev.popup.getElement().querySelector(".palt"),[pla,plo]=b.dataset.ll.split(",").map(Number),pe=elev(pla,plo);if(sp)sp.textContent=pe!=null?` (altitude ${Math.round(pe)} m)`:"";b.onclick=()=>{const t=TARGETS.find(x=>`${x.lat},${x.lon}`===b.dataset.ll);if(t){setTarget(t.k);map.closePopup();if(!gpsOn)gpsStart()}}});
+function nav(){if(!navRaf)navRaf=requestAnimationFrame(()=>{navRaf=0;drawNav()})}
+function drawNav(){
+ const el=$("hud-nav");
+ if(!tgt){el.hidden=true;if(tline){map.removeLayer(tline);tline=null}$("nav-info").textContent="Choisis une cible, ou touche un repère sur la carte puis « Viser ce point ».";hudVis();return}
+ el.hidden=false;
+ if(!pos){if(tline){map.removeLayer(tline);tline=null}el.innerHTML=`<div><b>${esc(tgt.name)}</b><small>Active le GPS pour voir la distance et la direction.</small></div>`;$("nav-info").textContent="Active le GPS pour la distance et la direction.";hudVis();return}
+ const to=[tgt.lat,tgt.lon],d=dist(pos.ll,to),b=bearing(pos.ll,to),rot=((heading!=null?b-heading:b)+540)%360-180;
+ const e1=elev(...pos.ll),e2=elev(...to),dz=e1!=null&&e2!=null?Math.round(e2-e1):null;
+ const line=`${fmtD(d)} vers le ${dirName(b)} (${Math.round(b)}°)${dz!=null?`, ${Math.abs(dz)<10?"à peu près à la même altitude":`${Math.abs(dz)} m plus ${dz>0?"haut":"bas"}`}`:""}`;
+ el.innerHTML=`<svg class="arrow" viewBox="0 0 40 40" style="transform:rotate(${rot}deg)" aria-hidden="true"><path d="M20 2 L32 36 L20 28 L8 36 Z" fill="#d6127e" stroke="#fff" stroke-width="2"/></svg><div><b>${esc(tgt.name)}</b>${line}<small>${heading!=null?"La flèche suit ta boussole : marche dans sa direction.":"Flèche orientée par rapport au nord (haut de la carte)."} À vol d'oiseau.</small></div>`;
+ $("nav-info").textContent=`${tgt.name} : ${line}, à vol d'oiseau.`;
+ const ll=[pos.ll,to];if(tline)tline.setLatLngs(ll);else tline=L.polyline(ll,{color:"#d6127e",weight:2,dashArray:"2 6",interactive:false}).addTo(map);
+ hudVis();
+}
+
+/* ---------- traces ---------- */
+const TK="sinai-traces-v1";
+let tracks=[];try{tracks=JSON.parse(localStorage.getItem(TK)||"[]")}catch{tracks=[]}
+const ts=t=>{$("trk-status").textContent=t};
+const saveT=()=>{try{localStorage.setItem(TK,JSON.stringify(tracks))}catch{ts("Mémoire du téléphone pleine : exporte puis supprime une ancienne trace.")}};
+const gTracks=L.layerGroup().addTo(map),tLines={};
+let cur=null,paused=false,wake=null;
+function drawTrack(t){if(tLines[t.id]){gTracks.removeLayer(tLines[t.id]);delete tLines[t.id]}if(t.show&&t.pts.length>1)tLines[t.id]=L.polyline(t.pts.map(p=>[p[0],p[1]]),{color:t.imp?"#2a7de1":"#ff6a00",weight:4,opacity:.9,interactive:false}).addTo(gTracks)}
+function stats(t){let d=0,up=0,dn=0,last=null,ref=null;for(const p of t.pts){if(last)d+=dist(last,p);last=p;const e=p[3];if(e==null)continue;if(ref==null)ref=e;else if(e-ref>=5){up+=e-ref;ref=e}else if(ref-e>=5){dn+=ref-e;ref=e}}const n=t.pts.length,dur=n>1&&t.pts[0][2]&&t.pts[n-1][2]?t.pts[n-1][2]-t.pts[0][2]:0;return {d,up:Math.round(up),dn:Math.round(dn),dur}}
+const statLine=t=>{const s=stats(t);return `${fmtD(s.d)}${s.dur?` en ${fmtDur(s.dur)}`:""}, montée ${s.up} m, descente ${s.dn} m`};
+function rec(p){
+ if(!cur||paused||p.coords.accuracy>60)return;
+ const ll=[p.coords.latitude,p.coords.longitude],last=cur.pts[cur.pts.length-1];
+ if(last&&dist(last,ll)<10)return;
+ const e=elev(ll[0],ll[1]);
+ cur.pts.push([+ll[0].toFixed(6),+ll[1].toFixed(6),p.timestamp,e!=null?Math.round(e):(p.coords.altitude!=null?Math.round(p.coords.altitude):null)]);
+ saveT();drawTrack(cur);renderTracks();recHud();
+}
+function recHud(){
+ const el=$("hud-rec");
+ if(!cur){el.hidden=true;hudVis();return}
+ el.hidden=false;el.className=paused?"paused":"";
+ el.innerHTML=`<span class="recdot"></span><div><b>${paused?"Enregistrement en pause":"Enregistrement en cours"}</b>${statLine(cur)}</div>`;
+ hudVis();
+}
+async function lockScreen(){if(!$("keep-awake").checked||!("wakeLock" in navigator))return;try{wake=await navigator.wakeLock.request("screen")}catch{}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&cur&&!paused)lockScreen()});
+$("rec-start").addEventListener("click",()=>{
+ if(cur)return;
+ if(!gpsStart())return;
+ const d=new Date();
+ cur={id:Date.now(),name:`Trace du ${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")} à ${String(d.getHours()).padStart(2,"0")} h ${String(d.getMinutes()).padStart(2,"0")}`,pts:[],show:true};
+ tracks.unshift(cur);paused=false;saveT();lockScreen();
+ $("rec-start").disabled=true;$("rec-pause").disabled=false;$("rec-stop").disabled=false;$("rec-pause").textContent="Pause";
+ ts("C'est parti : la trace s'enregistre tous les 10 m environ.");renderTracks();recHud();$("prof-src").value=String(cur.id);profile();
+});
+$("rec-pause").addEventListener("click",()=>{if(!cur)return;paused=!paused;$("rec-pause").textContent=paused?"Reprendre":"Pause";if(paused){wake&&wake.release().catch(()=>{});wake=null}else lockScreen();recHud()});
+$("rec-stop").addEventListener("click",()=>{
+ if(!cur)return;const t=cur;cur=null;paused=false;wake&&wake.release().catch(()=>{});wake=null;
+ if(t.pts.length<2){tracks=tracks.filter(x=>x!==t);ts("Trace trop courte : rien n'a été gardé.")}else ts(`Trace gardée : ${statLine(t)}.`);
+ saveT();drawTrack(t);$("rec-start").disabled=false;$("rec-pause").disabled=true;$("rec-stop").disabled=true;renderTracks();recHud();profile();
+});
+function gpx(t){
+ const pts=t.pts.map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}">${p[3]!=null?`<ele>${p[3]}</ele>`:""}${p[2]?`<time>${new Date(p[2]).toISOString()}</time>`:""}</trkpt>`).join("\n");
+ return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Carte du Sinaï Sud" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>${esc(t.name)}</name><trkseg>\n${pts}\n</trkseg></trk>\n</gpx>\n`;
+}
+function renderTracks(){
+ $("tracks").innerHTML=tracks.map(t=>`<div class="trk" data-id="${t.id}"><label class="opt" style="min-height:32px"><input type="checkbox" data-a="show" ${t.show?"checked":""}> <span><b>${esc(t.name)}</b>${t===cur?" (en cours)":""}<br><small>${statLine(t)}</small></span></label><div class="acts"><button class="btn" data-a="zoom">Voir</button><button class="btn" data-a="prof">Profil</button><button class="btn" data-a="gpx">Exporter GPX</button>${t===cur?"":`<button class="btn" data-a="del">${t._del?"Confirmer la suppression":"Supprimer"}</button>`}</div></div>`).join("");
+ const sel=$("prof-src"),v=sel.value;
+ sel.innerHTML='<option value="tgt">Vers la cible (à vol d\'oiseau)</option>'+tracks.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("");
+ if([...sel.options].some(o=>o.value===v))sel.value=v;
+}
+$("tracks").addEventListener("click",ev=>{
+ const b=ev.target.closest("[data-a]");if(!b)return;const box=b.closest(".trk"),t=tracks.find(x=>String(x.id)===box.dataset.id);if(!t)return;const a=b.dataset.a;
+ if(a==="show"){t.show=b.checked;saveT();drawTrack(t);return}
+ if(a==="zoom"&&t.pts.length>1){showMap();map.fitBounds(L.latLngBounds(t.pts.map(p=>[p[0],p[1]])).pad(0.15))}
+ if(a==="prof"){$("prof-src").value=String(t.id);profile();$("prof").scrollIntoView({behavior:"smooth",block:"center"})}
+ if(a==="gpx"){const blob=new Blob([gpx(t)],{type:"application/gpx+xml"});const l=document.createElement("a");l.href=URL.createObjectURL(blob);l.download=t.name.replace(/[^\p{L}\p{N} _-]+/gu," ").replace(/\s+/g," ").trim()+".gpx";document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove()},5000)}
+ if(a==="del"){if(!t._del){t._del=true;renderTracks();setTimeout(()=>{t._del=false;renderTracks()},4000);return}tracks=tracks.filter(x=>x!==t);if(tLines[t.id]){gTracks.removeLayer(tLines[t.id]);delete tLines[t.id]}saveT();renderTracks();profile()}
+});
+$("tracks").addEventListener("change",ev=>{if(ev.target.dataset.a==="show"){const box=ev.target.closest(".trk"),t=tracks.find(x=>String(x.id)===box.dataset.id);if(t){t.show=ev.target.checked;saveT();drawTrack(t)}}});
+$("gpx-in").addEventListener("change",async()=>{
+ const f=$("gpx-in").files[0];if(!f)return;
+ try{
+  const doc=new DOMParser().parseFromString(await f.text(),"application/xml");
+  let nodes=[...doc.getElementsByTagName("trkpt")];if(!nodes.length)nodes=[...doc.getElementsByTagName("rtept")];
+  const pts=nodes.map(n=>{const la=+n.getAttribute("lat"),lo=+n.getAttribute("lon"),te=n.getElementsByTagName("time")[0],ee=n.getElementsByTagName("ele")[0],e=elev(la,lo);return [la,lo,te?Date.parse(te.textContent)||0:0,e!=null?Math.round(e):(ee?Math.round(+ee.textContent):null)]}).filter(p=>isFinite(p[0])&&isFinite(p[1]));
+  if(pts.length<2){ts("Aucune trace lisible dans ce fichier.");return}
+  const nm=doc.getElementsByTagName("name")[0];
+  const t={id:Date.now(),name:(nm&&nm.textContent.trim())||f.name.replace(/\.gpx$/i,""),pts,show:true,imp:true};
+  tracks.unshift(t);saveT();drawTrack(t);renderTracks();ts(`Trace importée : ${statLine(t)}.`);
+  showMap();map.fitBounds(L.latLngBounds(pts.map(p=>[p[0],p[1]])).pad(0.15));$("prof-src").value=String(t.id);profile();
+ }catch{ts("Fichier GPX illisible.")}
+ $("gpx-in").value="";
+});
+tracks.forEach(t=>{t.show=t.show!==false;drawTrack(t)});
+
+/* ---------- profil d'altitude ---------- */
+$("prof-src").addEventListener("change",profile);
+function profile(){
+ const box=$("prof"),info=$("prof-info"),src=$("prof-src").value||"tgt";
+ let pts=[];
+ if(src==="tgt"){
+  if(!tgt){box.innerHTML="";info.textContent="Choisis une cible pour voir le relief entre toi et elle, ou une trace.";return}
+  if(!pos){box.innerHTML="";info.textContent="Active le GPS pour voir le relief entre ta position et la cible.";return}
+  const a=pos.ll,b=[tgt.lat,tgt.lon],n=120;
+  for(let i=0;i<=n;i++){const la=a[0]+(b[0]-a[0])*i/n,lo=a[1]+(b[1]-a[1])*i/n;pts.push([la,lo,0,elev(la,lo)])}
+ }else{const t=tracks.find(x=>String(x.id)===src);if(t)pts=t.pts}
+ const xs=[],ys=[];let d=0;
+ pts.forEach((p,i)=>{if(i)d+=dist(pts[i-1],p);if(p[3]!=null){xs.push(d);ys.push(p[3])}});
+ if(ys.length<2){box.innerHTML="";info.textContent=demData?"Pas encore assez de points pour tracer le profil.":"Chargement des altitudes…";return}
+ const W=box.clientWidth||300,H=150,pl=50,pb=20,pt=10,pr=8;
+ let mn=Math.min(...ys),mx=Math.max(...ys);if(mx-mn<20){mn-=10;mx+=10}
+ const X=v=>pl+(v/xs[xs.length-1])*(W-pl-pr),Y=v=>pt+(1-(v-mn)/(mx-mn))*(H-pt-pb);
+ const line=xs.map((x,i)=>`${X(x).toFixed(1)},${Y(ys[i]).toFixed(1)}`).join(" ");
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Profil d'altitude"><polygon points="${X(0)},${H-pb} ${line} ${X(xs[xs.length-1])},${H-pb}" fill="#a8551b" fill-opacity=".22"/><polyline points="${line}" fill="none" stroke="#a8551b" stroke-width="2"/><text x="${pl-4}" y="${Y(mx)+4}" text-anchor="end" font-size="11" fill="currentColor">${Math.round(mx)} m</text><text x="${pl-4}" y="${Y(mn)}" text-anchor="end" font-size="11" fill="currentColor">${Math.round(mn)} m</text><text x="${pl}" y="${H-4}" font-size="11" fill="currentColor">0</text><text x="${W-pr}" y="${H-4}" text-anchor="end" font-size="11" fill="currentColor">${fmtD(xs[xs.length-1])}</text><line x1="${pl}" y1="${H-pb}" x2="${W-pr}" y2="${H-pb}" stroke="currentColor" stroke-opacity=".3"/></svg>`;
+ const s=stats({pts:xs.map((x,i)=>[0,0,0,ys[i]])});
+ info.textContent=`${fmtD(xs[xs.length-1])}, de ${Math.round(ys[0])} m à ${Math.round(ys[ys.length-1])} m, montée ${s.up} m, descente ${s.dn} m.${src==="tgt"?" Relief en ligne droite, pas le chemin réel.":""}`;
+}
+const proRO=new ResizeObserver(()=>profile());proRO.observe($("prof"));
+renderTracks();profile();
 
 /* ---------- hors ligne ---------- */
 const off=t=>{$("offline").textContent=t};
-const N_ASSETS=21;
+const N_ASSETS=27;let upd=false;
 if("serviceWorker" in navigator){
+ const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadCtl){upd=true;off("Nouvelle version de la carte installée : ferme et rouvre l'appli (ou recharge la page) pour l'utiliser.")}});
  navigator.serviceWorker.register("sw.js").catch(()=>off("Mode hors ligne indisponible dans ce navigateur."));
- const check=async()=>{try{const c=await caches.open("sinai-v1");const n=(await c.keys()).length;if(n>=N_ASSETS){off("Carte enregistrée : elle marche sans réseau.");return}off("Enregistrement de la carte pour le hors ligne (≈ 22 Mo, de préférence en wifi)…")}catch{off("Mode hors ligne indisponible dans ce navigateur.");return}setTimeout(check,2000)};
+ caches.keys().then(ks=>ks.filter(k=>k.startsWith("sinai-")&&k!=="sinai-v2").forEach(k=>caches.delete(k))).catch(()=>{});
+ const check=async()=>{try{const c=await caches.open("sinai-v2");const n=(await c.keys()).length;if(n>=N_ASSETS){if(!upd)off("Carte enregistrée : elle marche sans réseau.");return}off("Enregistrement de la carte pour le hors ligne (≈ 34 Mo, de préférence en wifi)…")}catch{off("Mode hors ligne indisponible dans ce navigateur.");return}setTimeout(check,2000)};
  check();
 }else off("Mode hors ligne indisponible dans ce navigateur.");
 }
