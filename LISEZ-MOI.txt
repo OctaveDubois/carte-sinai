@@ -10,7 +10,7 @@ Sur chaque téléphone (en wifi, avant le départ) :
 - La fenêtre d'accueil et l'onglet "Plus" guident pas à pas ; "Envoyer le lien aux amis" prépare le message WhatsApp.
 - Si l'appli était déjà installée : l'ouvrir deux fois en wifi pour récupérer la nouvelle version.
 
-Raccourcis (appui long sur l'icône de l'appli, Android) : Ma position, Aller vers.
+Raccourcis (appui long sur l'icône de l'appli, Android) : Ma position, Aller vers, Découvrir.
 
 Sur place, sans réseau :
 - "Me localiser" : position et altitude. Fréquence du GPS réglable (en continu, toutes les 30 s ou toutes les 2 min pour économiser la batterie).
@@ -20,3 +20,6 @@ Sur place, sans réseau :
 Attention : l'adresse est publique (toute personne qui l'a peut ouvrir la carte).
 Fonds : OpenTopoMap (CC-BY-SA), données OpenStreetMap et SRTM ; satellite : Sentinel-2 cloudless 2023 par EOX (CC BY-NC-SA 4.0) ;
 altitudes : Terrain Tiles (Mapzen / AWS Open Data, d'après SRTM).
+
+Onglet « Découvrir » : un petit guide du Sinaï en chapitres (histoire, désert, Bédouins, mer Rouge, légendes,
+histoires à raconter et quiz), lisible hors ligne, avec mode nuit et partage de chaque chapitre (lien ?fiche=…).
